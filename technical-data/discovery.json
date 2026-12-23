@@ -35,6 +35,13 @@
     "license": "CC0"
   },
   {
+    "source_url": "http://www.wikidata.org/entity/Q1779800",
+    "model_candidate": "Komatsu WA500",
+    "manufacturer_candidate": "Komatsu Limited",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
     "source_url": "http://www.wikidata.org/entity/Q18192149",
     "model_candidate": "Caterpillar 349",
     "manufacturer_candidate": "Caterpillar Inc.",
@@ -51,6 +58,13 @@
   {
     "source_url": "http://www.wikidata.org/entity/Q30927456",
     "model_candidate": "Caterpillar 324D",
+    "manufacturer_candidate": "Caterpillar Inc.",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "source_url": "http://www.wikidata.org/entity/Q5051937",
+    "model_candidate": "Caterpillar 930G",
     "manufacturer_candidate": "Caterpillar Inc.",
     "review_status": "pending",
     "license": "CC0"
