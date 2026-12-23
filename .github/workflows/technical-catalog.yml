@@ -6,6 +6,10 @@ on:
         description: 'Intensive discovery trial (up to 10 minutes)'
         type: boolean
         default: true
+      hourly:
+        description: 'Extended collection (up to 60 minutes)'
+        type: boolean
+        default: false
   schedule:
     - cron: '17 3 * * *'
   push:
@@ -20,7 +24,7 @@ concurrency:
 jobs:
   catalog:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,7 +41,8 @@ jobs:
       - name: Discover open-data candidates
         continue-on-error: true
         env:
-          CATALOG_TRIAL: ${{ inputs.trial && 'true' || 'false' }}
+          CATALOG_TRIAL: ${{ (inputs.trial || inputs.hourly) && 'true' || 'false' }}
+          CATALOG_SECONDS: ${{ inputs.hourly && '3300' || '600' }}
         run: python technical-data/discover.py
       - name: Collect open measurement candidates
         run: python technical-data/open_measurements.py
@@ -59,6 +64,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ ! -f technical-data/discovery.json ]; then exit 0; fi
           git add technical-data/discovery.json
+          if [ -f technical-data/open_measurements.json ]; then git add technical-data/open_measurements.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "Update technical catalog candidates"
             git push origin HEAD:main || {
@@ -75,4 +81,4 @@ jobs:
             technical-data/catalog.sqlite
             technical-data/discovery.json
             technical-data/open_measurements.json
-          retention-days: 7
+          retention-days: 30
