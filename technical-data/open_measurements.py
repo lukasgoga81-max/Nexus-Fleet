@@ -17,7 +17,8 @@ def main():
     previous=json.loads(target.read_text()) if target.exists() else []
     ids = {r["source_url"].rsplit("/", 1)[-1] for r in candidates}
     output = [r for r in previous if eligible(r) and (r.get("claim_id") or "").split("$")[0] in ids]
-    for candidate in candidates[:200]:
+    success = 0
+    for candidate in sorted(candidates,key=lambda c:c["source_url"])[:200]:
         qid=candidate["source_url"].rsplit("/",1)[-1]
         if not re.fullmatch(r"Q[0-9]+",qid):
             continue
@@ -30,6 +31,8 @@ def main():
         except (OSError,ValueError,KeyError) as exc:
             print(f"{qid}: {exc}")
             continue
+        success += 1
+        output = [r for r in output if not r["claim_id"].startswith(qid+"$")]
         for prop,parameter in PROPS.items():
             for claim in claims.get(prop,[]):
                 if claim.get("rank")=="deprecated":
@@ -44,6 +47,10 @@ def main():
                     continue
                 output.append({"model_candidate":candidate["model_candidate"],"manufacturer_candidate":candidate["manufacturer_candidate"],"parameter":parameter,"value":float(value["amount"])*unit[1],"unit":unit[0],"source_url":url,"claim_id":claim.get("id"),"configuration":"unknown","review_status":"pending","license":"CC0"})
     output=list({(r["source_url"],r["claim_id"],r["parameter"],r["value"],r["unit"]):r for r in output if math.isfinite(r["value"]) and r["value"]>0}.values())
+    print(f"Entities updated: {success}/{min(len(candidates),200)}")
+    if candidates and not success:
+        print("::warning::No live entity data returned. Keeping previous snapshot.")
+    output.sort(key=lambda r:(r["source_url"],r["parameter"],str(r["claim_id"])))
     target.write_text(json.dumps(output,indent=2,ensure_ascii=False),encoding="utf-8")
     print(f"Open measurement candidates: {len(output)}")
 if __name__=="__main__":

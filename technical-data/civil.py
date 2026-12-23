@@ -2,10 +2,16 @@
 import re
 
 FAMILIES = {
+    "yanmar": r"yanmar (?:vio|sv|v|c)\d{1,3}(?:[- ]?[a-z0-9]{1,4}){0,2}",
+    "bobcat": r"bobcat (?:e|s|t|l)\d{2,3}[a-z]?",
+    "doosan": r"doosan (?:dx|dl)\d{2,3}(?:lc)?(?:-\d+)?",
+    "develon": r"develon (?:dx|dl)\d{2,3}(?:lc)?(?:-\d+)?",
+    "hyundai": r"hyundai (?:hx|hl|r)\d{2,3}[a-z]{0,2}",
+
     "caterpillar": r"(?:caterpillar|cat) *(?:3\d\d|9\d\d)[a-z]?\d?(?: lc)?",
     "liebherr": r"liebherr [arl] *\d{3,4}(?: [a-z])?(?: litronic)?",
     "komatsu": r"komatsu (?:pc|wa|pw) *\d{2,4}(?:lc)?(?:-\d+)?",
-    "takeuchi": r"takeuchi tb *\d{2,4}[a-z]?",
+    "takeuchi": r"takeuchi tb *\d{2,4}[a-z]{0,2}(?:-\d+)?",
     "jcb": r"jcb (?:js *\d{2,3}(?:lc)?|[34]cx)",
     "kteg": r"(?:kteg )?kmc1600s",
     "volvo": r"volvo (?:ec|ew|l) *\d{2,4}[a-z]?",

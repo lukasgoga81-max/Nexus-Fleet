@@ -39,14 +39,14 @@ jobs:
       - name: Extract authorized documents
         run: python technical-data/extract.py
       - name: Discover open-data candidates
-        if: ${{ inputs.trial || inputs.hourly }}
+        if: github.ref == 'refs/heads/main' || inputs.trial || inputs.hourly
         continue-on-error: true
         env:
-          CATALOG_TRIAL: ${{ (inputs.trial || inputs.hourly) && 'true' || 'false' }}
+          CATALOG_TRIAL: ${{ (inputs.trial || inputs.hourly || github.event_name == 'schedule') && 'true' || 'false' }}
           CATALOG_SECONDS: ${{ inputs.hourly && '3300' || '600' }}
         run: python technical-data/discover.py
       - name: Collect open measurement candidates
-        if: ${{ inputs.trial || inputs.hourly }}
+        if: github.ref == 'refs/heads/main' || inputs.trial || inputs.hourly
         run: python technical-data/open_measurements.py
       - name: Build catalog
         run: python technical-data/collector.py
