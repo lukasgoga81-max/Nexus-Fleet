@@ -21,8 +21,8 @@ with sync_playwright() as p:
         page.fill('[name=limits]','')
         page.fill('[name=weights]','6500 9000 9000 6000 6000 6000')
         assert '6500' in ''.join(page.inner_text('.ax:first-child').split())
-        assert page.locator('.shape').count()==10
-        for i in range(10):
+        assert page.locator('.shape').count()==13
+        for i in range(13):
             page.locator('.shape').nth(i).click()
             assert page.locator('.shape[aria-pressed=true]').count()==1
             assert page.locator('#drawing .drag').count()==1
@@ -79,4 +79,21 @@ with sync_playwright() as p:
         page.reload()
         page.click('#focus .primary')
         assert 'Scania' in page.inner_text('#snapshot')
+        assert not errors,errors
+        def select_model(name):
+            page.locator('#fields .grid > select').select_option(label=name)
+        select_model('Wirtgen W 210 Fi')
+        assert page.input_value('[name=mass]')==''
+        assert page.locator('.refBox button').is_disabled()
+        select_model('Kleemann MC 110(i) EVO2')
+        page.click('.refBox button')
+        assert page.input_value('[name=len]')=='15010'
+        assert page.input_value('[name=mass]')==''
+        select_model('Dynapac PL 600 S')
+        page.click('.refBox button')
+        assert page.input_value('[name=mass]')=='13200'
+        assert page.input_value('[name=len]')==''
+        page.click('#cancel')
+        page.get_by_role('button',name='Katalóg',exact=True).click()
+        assert page.locator('#list .row').count()==123
         assert not errors,errors
