@@ -1,0 +1,62 @@
+[
+  {
+    "model_candidate": "KMC1600S",
+    "manufacturer_candidate": "KTEG GmbH",
+    "parameter": "overall_mass",
+    "value": 76000.0,
+    "unit": "kg",
+    "source_url": "https://www.wikidata.org/wiki/Special:EntityData/Q116940757.json",
+    "claim_id": "Q116940757$ba905be7-4216-c82b-b06f-93356ccfc9ec",
+    "configuration": "unknown",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "model_candidate": "KMC1600S",
+    "manufacturer_candidate": "KTEG GmbH",
+    "parameter": "overall_mass",
+    "value": 230000.0,
+    "unit": "kg",
+    "source_url": "https://www.wikidata.org/wiki/Special:EntityData/Q116940757.json",
+    "claim_id": "Q116940757$01e785e8-4314-5298-049f-22ecce920a93",
+    "configuration": "unknown",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "model_candidate": "KMC1600S",
+    "manufacturer_candidate": "KTEG GmbH",
+    "parameter": "overall_height",
+    "value": 60000.0,
+    "unit": "mm",
+    "source_url": "https://www.wikidata.org/wiki/Special:EntityData/Q116940757.json",
+    "claim_id": "Q116940757$919ffdd0-4c69-74a3-939e-96fad9803bb0",
+    "configuration": "unknown",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "model_candidate": "Caterpillar 323",
+    "manufacturer_candidate": "Caterpillar Inc.",
+    "parameter": "overall_mass",
+    "value": 25000.0,
+    "unit": "kg",
+    "source_url": "https://www.wikidata.org/wiki/Special:EntityData/Q136065315.json",
+    "claim_id": "Q136065315$95de8d57-479a-5500-3788-3de0c1bc9e2d",
+    "configuration": "unknown",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "model_candidate": "Twinkle Toes",
+    "manufacturer_candidate": "Liebherr Group",
+    "parameter": "overall_mass",
+    "value": 220000.0,
+    "unit": "kg",
+    "source_url": "https://www.wikidata.org/wiki/Special:EntityData/Q7858388.json",
+    "claim_id": "Q7858388$e26a106b-4c91-2e51-9413-c06813ca1f23",
+    "configuration": "unknown",
+    "review_status": "pending",
+    "license": "CC0"
+  }
+]
