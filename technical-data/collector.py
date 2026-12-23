@@ -12,6 +12,7 @@ def main():
     db.execute("PRAGMA foreign_keys=ON")
     db.executescript((ROOT / "schema.sql").read_text())
     now = datetime.now(timezone.utc).isoformat()
+    parameters = json.loads((ROOT / "parameters.json").read_text(encoding="utf-8"))
     count = 0
     with db:
         for source in json.loads((ROOT / "sources.json").read_text(encoding="utf-8")):
@@ -23,7 +24,9 @@ def main():
                 if not source:
                     continue
                 value = float(r["value"])
-                if not math.isfinite(value) or value <= 0 or r["unit"] not in ("kg", "mm", "N"):
+                spec = parameters.get(r["parameter"])
+                signed = r["parameter"] in ("center_of_gravity_x", "center_of_gravity_y", "center_of_gravity_z")
+                if not spec or r["unit"] != spec["unit"] or not math.isfinite(value) or (not signed and value <= 0) or not str(r.get("configuration","")).strip() or not str(r.get("document_location","")).strip():
                     raise ValueError(f"Invalid measurement in {path}")
                 key = (r["manufacturer"].strip(), r["model"].strip(), r.get("variant", "").strip())
                 db.execute("INSERT OR IGNORE INTO machines(manufacturer,model,variant,category) VALUES(?,?,?,?)", (*key,r["category"]))
