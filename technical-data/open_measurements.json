@@ -2,11 +2,11 @@
   {
     "model_candidate": "KMC1600S",
     "manufacturer_candidate": "KTEG GmbH",
-    "parameter": "overall_mass",
-    "value": 76000.0,
-    "unit": "kg",
+    "parameter": "overall_height",
+    "value": 60000.0,
+    "unit": "mm",
     "source_url": "https://www.wikidata.org/wiki/Special:EntityData/Q116940757.json",
-    "claim_id": "Q116940757$ba905be7-4216-c82b-b06f-93356ccfc9ec",
+    "claim_id": "Q116940757$919ffdd0-4c69-74a3-939e-96fad9803bb0",
     "configuration": "unknown",
     "review_status": "pending",
     "license": "CC0"
@@ -26,11 +26,11 @@
   {
     "model_candidate": "KMC1600S",
     "manufacturer_candidate": "KTEG GmbH",
-    "parameter": "overall_height",
-    "value": 60000.0,
-    "unit": "mm",
+    "parameter": "overall_mass",
+    "value": 76000.0,
+    "unit": "kg",
     "source_url": "https://www.wikidata.org/wiki/Special:EntityData/Q116940757.json",
-    "claim_id": "Q116940757$919ffdd0-4c69-74a3-939e-96fad9803bb0",
+    "claim_id": "Q116940757$ba905be7-4216-c82b-b06f-93356ccfc9ec",
     "configuration": "unknown",
     "review_status": "pending",
     "license": "CC0"
