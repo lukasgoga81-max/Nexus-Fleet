@@ -1,0 +1,18 @@
+{
+  "productName": "NEXUS FLEET Local",
+  "version": "1.0.0",
+  "identifier": "sk.nexus.fleet.local",
+  "app": {
+    "windows": [
+      {
+        "title": "NEXUS FLEET Local 1.0.0",
+        "width": 1160,
+        "height": 800,
+        "url": "index.html"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'"
+    }
+  }
+}
