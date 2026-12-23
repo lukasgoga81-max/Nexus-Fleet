@@ -25,6 +25,7 @@ def main():
     queries = [QUERY]
     if trial:
         queries += [QUERY.replace("VALUES ?kind { wd:Q182661 wd:Q184276 }", f"VALUES ?kind {{ wd:{kind} }}") for kind in ("Q182661","Q184276","Q187491","Q1301433","Q170021","Q1058555")]
+    allowed = ("caterpillar","komatsu","liebherr","volvo","jcb","sany","takeuchi","hitachi","kubota","develon","doosan","bobcat","wirtgen","bomag","ham m","goldhofer","faymonville","nooteboom","metso","kleemann","bell equipment","rokbak")
     for query in queries:
         remaining = deadline - time.monotonic()
         if remaining < 5:
@@ -42,7 +43,9 @@ def main():
             raise
         for r in rows:
             record = {"source_url":r["item"]["value"],"model_candidate":r["itemLabel"]["value"],"manufacturer_candidate":r["makerLabel"]["value"],"review_status":"pending","license":"CC0"}
-            merged.setdefault(record["source_url"],record)
+            maker = record["manufacturer_candidate"].casefold()
+            if any(name in maker for name in allowed):
+                merged.setdefault(record["source_url"],record)
         target.write_text(json.dumps(sorted(merged.values(),key=lambda r:r["source_url"]),ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         print(f"Batch: {len(rows)}; total unique: {len(merged)}")
         if trial:
