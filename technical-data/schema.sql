@@ -53,3 +53,20 @@ CREATE TABLE IF NOT EXISTS measurement_origins (
 );
 PRAGMA user_version=2;
 
+
+CREATE TABLE IF NOT EXISTS civil_model_index (
+ manufacturer TEXT NOT NULL,
+ model TEXT NOT NULL,
+ category TEXT NOT NULL,
+ url TEXT NOT NULL,
+ PRIMARY KEY (manufacturer,model)
+);
+CREATE VIEW IF NOT EXISTS civil_review_queue AS
+ SELECT i.*, CASE WHEN EXISTS (
+   SELECT 1 FROM machines m JOIN measurements v ON v.machine_id=m.id
+   JOIN sources s ON s.id=v.source_id
+   WHERE m.manufacturer=i.manufacturer COLLATE NOCASE AND m.model=i.model COLLATE NOCASE
+     AND s.permission_status='approved' AND v.review_status!='rejected'
+     AND v.parameter IN ('transport_mass','transport_length','transport_width','transport_height')
+ ) THEN 'review_measurements' ELSE 'needs_transport_data' END AS status
+ FROM civil_model_index i;

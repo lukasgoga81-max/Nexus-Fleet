@@ -43,3 +43,13 @@ Nové rady pridávaj spolu s testom. Kandidáti ani celkové rozmery
 z Wikidata nie sú potvrdené prepravné údaje.
 
 Vojenský referenčný súbor je mimo zostavenia. Staršie zostavenia zostávajú v histórii.
+
+## Zoznam modelov na kontrolu
+
+civil-models.csv obsahuje iba identifikátory a odkazy na katalógy. Pri zostavení sa spoja
+s kandidátmi z discovery.json podľa výrobcu a modelu. Prednosť má odkaz na katalóg.
+Odkazy sa automaticky nesťahujú. Stav review_measurements znamená prítomnosť aspoň
+jedného prepravného údaja pri modeli. Úplnosť sa kontroluje samostatne pre každú
+konfiguráciu v quality-report.json. Celková dĺžka nemusí byť prepravná dĺžka.
+
+    SELECT * FROM civil_review_queue ORDER BY manufacturer, model;
