@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Discover open-data candidates
+        run: python technical-data/discover.py
       - name: Build catalog
         run: python technical-data/collector.py
       - name: Verify SQLite integrity
@@ -35,5 +37,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: technical-catalog
-          path: technical-data/catalog.sqlite
+          path: |
+            technical-data/catalog.sqlite
+            technical-data/discovery.json
           retention-days: 7
