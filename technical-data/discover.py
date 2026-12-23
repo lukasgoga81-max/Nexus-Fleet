@@ -18,14 +18,16 @@ LIMIT 100
 """
 def main():
     trial = os.getenv("CATALOG_TRIAL") == "true"
-    deadline = time.monotonic() + (600 if trial else 60)
+    deadline = time.monotonic() + (int(os.getenv("CATALOG_SECONDS", "600")) if trial else 60)
     target = ROOT / "discovery.json"
     previous = json.loads(target.read_text(encoding="utf-8")) if target.exists() else []
     merged = {r["source_url"]:r for r in previous}
     queries = [QUERY]
     if trial:
         queries += [QUERY.replace("VALUES ?kind { wd:Q182661 wd:Q184276 }", f"VALUES ?kind {{ wd:{kind} }}") for kind in ("Q182661","Q184276","Q187491","Q1301433","Q170021","Q1058555")]
-    allowed = ("caterpillar","komatsu","liebherr","volvo","jcb","sany","takeuchi","hitachi","kubota","develon","doosan","bobcat","wirtgen","bomag","ham m","goldhofer","faymonville","nooteboom","metso","kleemann","bell equipment","rokbak")
+    allowed = ("caterpillar","komatsu","liebherr","volvo","jcb","sany","takeuchi","hitachi","kubota","develon","doosan","bobcat","wirtgen","bomag","hamm","goldhofer","faymonville","nooteboom","metso","kleemann","bell equipment","rokbak")
+    if trial:
+        queries += [q.replace("LIMIT 100", f"LIMIT 100 OFFSET {offset}") for offset in range(100, 2000, 100) for q in list(queries)]
     for query in queries:
         remaining = deadline - time.monotonic()
         if remaining < 5:
