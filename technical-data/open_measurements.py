@@ -1,5 +1,7 @@
 import json
 import re
+import time
+import math
 import urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
@@ -10,12 +12,15 @@ def main():
     if not path.exists():
         return
     candidates=json.loads(path.read_text())
-    output=[]
-    for candidate in candidates[:50]:
+    target=ROOT/"open_measurements.json"
+    previous=json.loads(target.read_text()) if target.exists() else []
+    output=list(previous)
+    for candidate in candidates[:200]:
         qid=candidate["source_url"].rsplit("/",1)[-1]
         if not re.fullmatch(r"Q[0-9]+",qid):
             continue
         url=f"https://www.wikidata.org/wiki/Special:EntityData/{qid}.json"
+        time.sleep(1)
         try:
             request=urllib.request.Request(url,headers={"User-Agent":"NexusFleetCatalog/0.1 (https://github.com/lukasgoga81-max/Nexus-Fleet)"})
             with urllib.request.urlopen(request,timeout=10) as response:
@@ -36,7 +41,8 @@ def main():
                 if unit[0] != ("kg" if prop=="P2067" else "mm"):
                     continue
                 output.append({"model_candidate":candidate["model_candidate"],"manufacturer_candidate":candidate["manufacturer_candidate"],"parameter":parameter,"value":float(value["amount"])*unit[1],"unit":unit[0],"source_url":url,"claim_id":claim.get("id"),"configuration":"unknown","review_status":"pending","license":"CC0"})
-    (ROOT/"open_measurements.json").write_text(json.dumps(output,indent=2,ensure_ascii=False),encoding="utf-8")
+    output=list({(r["source_url"],r["claim_id"],r["parameter"],r["value"],r["unit"]):r for r in output if math.isfinite(r["value"]) and r["value"]>0}.values())
+    target.write_text(json.dumps(output,indent=2,ensure_ascii=False),encoding="utf-8")
     print(f"Open measurement candidates: {len(output)}")
 if __name__=="__main__":
     main()
