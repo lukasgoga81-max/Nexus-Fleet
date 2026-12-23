@@ -1,0 +1,18 @@
+{
+  "productName": "NEXUS FLEET Pilot",
+  "version": "0.1.0",
+  "identifier": "sk.nexus.fleet.pilot",
+  "app": {
+    "windows": [
+      {
+        "title": "NEXUS FLEET Pilot 0.1.0",
+        "width": 1160,
+        "height": 800,
+        "url": "index.html"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'"
+    }
+  }
+}
