@@ -1,0 +1,39 @@
+name: Technical catalog
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+  push:
+    paths:
+      - 'technical-data/**'
+      - '.github/workflows/technical-catalog.yml'
+permissions:
+  contents: read
+concurrency:
+  group: technical-catalog
+  cancel-in-progress: false
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build catalog
+        run: python technical-data/collector.py
+      - name: Verify SQLite integrity
+        run: |
+          python - <<'PY'
+          import sqlite3
+          with sqlite3.connect('technical-data/catalog.sqlite') as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+              assert not db.execute('PRAGMA foreign_key_check').fetchall()
+              print('Machines:', db.execute('SELECT count(*) FROM machines').fetchone()[0])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: technical-catalog
+          path: technical-data/catalog.sqlite
+          retention-days: 7
