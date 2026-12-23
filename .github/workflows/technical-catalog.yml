@@ -21,6 +21,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install PDF extraction utility
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Test extraction
+        run: python -m unittest discover -s technical-data -p 'test_*.py'
+      - name: Extract authorized documents
+        run: python technical-data/extract.py
       - name: Discover open-data candidates
         run: python technical-data/discover.py
       - name: Build catalog
