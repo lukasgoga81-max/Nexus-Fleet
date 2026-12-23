@@ -24,7 +24,7 @@ def main():
     merged = {r["source_url"]:r for r in previous}
     queries = [QUERY]
     if trial:
-        queries += [QUERY.replace("?item wdt:P31 ?kind;", "?item wdt:P31/wdt:P279+ ?kind;") + f" OFFSET {offset}" for offset in range(0,2000,100)]
+        queries += [QUERY.replace("VALUES ?kind { wd:Q182661 wd:Q184276 }", f"VALUES ?kind {{ wd:{kind} }}") for kind in ("Q182661","Q184276","Q187491","Q1301433","Q170021","Q1058555")]
     for query in queries:
         remaining = deadline - time.monotonic()
         if remaining < 5:
@@ -35,10 +35,11 @@ def main():
             with urllib.request.urlopen(request,timeout=min(45,remaining)) as response:
                 rows = json.load(response)["results"]["bindings"]
         except (OSError,ValueError) as exc:
-            print(f"Discovery stopped: {exc}")
-            if not target.exists():
-                raise
-            break
+            print(f"Discovery request failed: {exc}")
+            if trial:
+                time.sleep(min(10,max(0,deadline-time.monotonic())))
+                continue
+            raise
         for r in rows:
             record = {"source_url":r["item"]["value"],"model_candidate":r["itemLabel"]["value"],"manufacturer_candidate":r["makerLabel"]["value"],"review_status":"pending","license":"CC0"}
             merged.setdefault(record["source_url"],record)
@@ -46,6 +47,8 @@ def main():
         print(f"Batch: {len(rows)}; total unique: {len(merged)}")
         if trial:
             time.sleep(min(5,max(0,deadline-time.monotonic())))
+    if not target.exists():
+        raise RuntimeError("No successful discovery requests")
     print(f"New candidates: {len(merged)-len(previous)}; total: {len(merged)}")
 if __name__ == "__main__":
     main()
