@@ -25,9 +25,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - name: Test extraction
         run: python -m unittest discover -s technical-data -p 'test_*.py'
+      - name: Download authorized documents
+        run: python technical-data/download.py
       - name: Extract authorized documents
         run: python technical-data/extract.py
       - name: Discover open-data candidates
+        continue-on-error: true
         run: python technical-data/discover.py
       - name: Build catalog
         run: python technical-data/collector.py
@@ -45,6 +48,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -f technical-data/discovery.json ]; then exit 0; fi
           git add technical-data/discovery.json
           if ! git diff --cached --quiet; then
             git commit -m "Update technical catalog candidates"
