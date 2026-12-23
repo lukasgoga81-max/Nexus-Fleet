@@ -1,0 +1,32 @@
+{
+  "productName": "NEXUS FLEET",
+  "version": "0.2.0-alpha",
+  "identifier": "sk.nexus.fleet",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "NEXUS FLEET",
+        "width": 1100,
+        "height": 760,
+        "url": "cloud.html"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://naadnjlgfxstbkordwij.supabase.co wss://naadnjlgfxstbkordwij.supabase.co https://cdn.jsdelivr.net; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ]
+  }
+}
