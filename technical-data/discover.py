@@ -10,8 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 QUERY = """
 SELECT DISTINCT ?item ?itemLabel ?makerLabel WHERE {
-  VALUES ?kind { wd:Q182661 wd:Q217416 wd:Q913743 }
-  ?item wdt:P31/wdt:P279? ?kind; wdt:P176 ?maker.
+  ?item wdt:P31 wd:KIND; wdt:P176 ?maker.
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,sk". }
 }
 ORDER BY ?item ?makerLabel
@@ -19,16 +18,15 @@ LIMIT 100
 """
 def main():
     trial = os.getenv("CATALOG_TRIAL") == "true"
-    deadline = time.monotonic() + (int(os.getenv("CATALOG_SECONDS", "600")) if trial else 60)
+    deadline = time.monotonic() + (int(os.getenv("CATALOG_SECONDS", "600")) if trial else 150)
     target = ROOT / "discovery.json"
     previous = json.loads(target.read_text(encoding="utf-8")) if target.exists() else []
     merged = {r["source_url"]:r for r in previous if eligible(r)}
-    queries = [QUERY]
-    if trial:
-        queries.extend(QUERY.replace("LIMIT 100", f"LIMIT 100 OFFSET {offset}")
-                       for offset in range(100, 2000, 100))
+    kinds = ("Q182661", "Q217416", "Q913743")
+    queries = [(kind, 0) for kind in kinds]
     successful = 0
-    for query in queries:
+    for kind, offset in queries:
+        query = QUERY.replace("KIND", kind) + f" OFFSET {offset}"
         remaining = deadline - time.monotonic()
         if remaining < 5:
             break
@@ -38,11 +36,9 @@ def main():
             with urllib.request.urlopen(request,timeout=min(45,remaining)) as response:
                 rows = json.load(response)["results"]["bindings"]
         except (OSError,ValueError) as exc:
-            print(f"Discovery request failed: {exc}")
-            if trial:
-                time.sleep(min(10,max(0,deadline-time.monotonic())))
-                continue
-            raise
+            print(f"::warning::Discovery request failed for {kind}: {exc}")
+            time.sleep(3)
+            continue
         successful += 1
         for r in rows:
             record = {"source_url":r["item"]["value"],"model_candidate":r["itemLabel"]["value"],"manufacturer_candidate":r["makerLabel"]["value"],"review_status":"pending","license":"CC0"}
@@ -50,10 +46,11 @@ def main():
                 merged.setdefault(record["source_url"],record)
         target.write_text(json.dumps(sorted(merged.values(),key=lambda r:r["source_url"]),ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         print(f"Batch: {len(rows)}; total unique: {len(merged)}")
-        if len(rows) < 100:
-            break
+        if trial and len(rows) == 100 and offset < 1900:
+            queries.append((kind, offset + 100))
         if trial:
             time.sleep(min(5,max(0,deadline-time.monotonic())))
+    print(f"Discovery batches: {successful}/{len(queries)}")
     if not successful:
         raise RuntimeError("No successful discovery requests")
     print(f"New candidates: {len(merged)-len(previous)}; total: {len(merged)}")
