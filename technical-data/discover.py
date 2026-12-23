@@ -19,7 +19,12 @@ def main():
     with urllib.request.urlopen(request, timeout=60) as response:
         rows = json.load(response)["results"]["bindings"]
     records = [{"source_url":r["item"]["value"],"model_candidate":r["itemLabel"]["value"],"manufacturer_candidate":r["makerLabel"]["value"],"review_status":"pending","license":"CC0"} for r in rows]
-    (ROOT / "discovery.json").write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
+    target = ROOT / "discovery.json"
+    previous = json.loads(target.read_text(encoding="utf-8")) if target.exists() else []
+    merged = {r["source_url"]: r for r in previous}
+    for record in records:
+        merged.setdefault(record["source_url"], record)
+    target.write_text(json.dumps(sorted(merged.values(),key=lambda r:r["source_url"]),ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Discovered {len(records)} unverified candidates")
 if __name__ == "__main__":
     main()
