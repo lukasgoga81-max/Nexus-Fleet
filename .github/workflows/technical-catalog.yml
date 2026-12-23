@@ -8,7 +8,7 @@ on:
       - 'technical-data/**'
       - '.github/workflows/technical-catalog.yml'
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: technical-catalog
   cancel-in-progress: false
@@ -34,6 +34,16 @@ jobs:
               assert not db.execute('PRAGMA foreign_key_check').fetchall()
               print('Machines:', db.execute('SELECT count(*) FROM machines').fetchone()[0])
           PY
+      - name: Persist candidate catalog
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add technical-data/discovery.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update technical catalog candidates"
+            git push origin HEAD:main
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: technical-catalog
