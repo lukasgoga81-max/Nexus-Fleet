@@ -59,9 +59,14 @@ jobs:
           git add technical-data/discovery.json
           if ! git diff --cached --quiet; then
             git commit -m "Update technical catalog candidates"
-            git push origin HEAD:main
+            git push origin HEAD:main || {
+              git fetch origin main
+              git rebase origin/main
+              git push origin HEAD:main
+            }
           fi
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: technical-catalog
           path: |
