@@ -1,0 +1,35 @@
+"""Import reviewed technical measurements from JSON into SQLite."""
+import json
+import math
+import sqlite3
+from pathlib import Path
+from datetime import datetime, timezone
+
+ROOT = Path(__file__).resolve().parent
+
+def main():
+    db = sqlite3.connect(ROOT / "catalog.sqlite")
+    db.execute("PRAGMA foreign_keys=ON")
+    db.executescript((ROOT / "schema.sql").read_text())
+    now = datetime.now(timezone.utc).isoformat()
+    count = 0
+    with db:
+        for path in sorted((ROOT / "incoming").glob("*.json")):
+            for r in json.loads(path.read_text(encoding="utf-8")):
+                source = db.execute("SELECT id FROM sources WHERE url=? AND permission_status='approved'", (r["source_url"],)).fetchone()
+                if not source:
+                    continue
+                value = float(r["value"])
+                if not math.isfinite(value) or value <= 0 or r["unit"] not in ("kg", "mm", "N"):
+                    raise ValueError(f"Invalid measurement in {path}")
+                key = (r["manufacturer"].strip(), r["model"].strip(), r.get("variant", "").strip())
+                db.execute("INSERT OR IGNORE INTO machines(manufacturer,model,variant,category) VALUES(?,?,?,?)", (*key,r["category"]))
+                mid = db.execute("SELECT id FROM machines WHERE manufacturer=? AND model=? AND variant=?",key).fetchone()[0]
+                cur = db.execute("INSERT OR IGNORE INTO measurements(machine_id,source_id,parameter,value,unit,configuration,document_location,retrieved_at) VALUES(?,?,?,?,?,?,?,?)",(mid,source[0],r["parameter"],value,r["unit"],r.get("configuration",""),r.get("document_location",""),now))
+                count += cur.rowcount
+        db.execute("INSERT INTO collection_runs(started_at,finished_at,status,records_added,detail) VALUES(?,?,?,?,?)",(now,datetime.now(timezone.utc).isoformat(),"success",count,"Local JSON import only"))
+    db.close()
+    print(f"Imported {count} measurements")
+
+if __name__ == "__main__":
+    main()
