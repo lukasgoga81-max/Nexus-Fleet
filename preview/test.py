@@ -19,6 +19,8 @@ with sync_playwright() as p:
         page.fill('[name=limits]','1000 1000 1000 1000 1000 1000')
         assert page.locator('.ax.over').count()==6
         page.fill('[name=limits]','')
+        page.fill('[name=weights]','6500 9000 9000 6000 6000 6000')
+        assert '6500' in ''.join(page.inner_text('.ax:first-child').split())
         before=page.inner_text('#out')
         page.locator('#offset').fill('850')
         assert page.input_value('[name=pos]')=='850'
@@ -28,6 +30,8 @@ with sync_playwright() as p:
         page.reload()
         page.click('#focus .primary')
         assert page.input_value('[name=pos]')=='850'
+        assert not page.input_value('[name=weights]')
+        assert '6500 9000' in page.text_content('#fields pre')
         page.click('#cancel')
         page.click('#next')
         page.locator('.track').nth(1).click(position={'x':120,'y':10})

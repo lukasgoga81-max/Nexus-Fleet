@@ -141,7 +141,7 @@ function calc(a){instrument(a);loads(a);
  const rear=mass*(x-k)/(b-k);
  line('Prírastok na čape ≈ '+fmt(mass-rear)+' kg · na skupine náprav návesu ≈ '+fmt(rear)+' kg');
  }else line('Rozloženie nedostupné. Skontroluj polohu, ťažisko a vzdialenosti podpier.');
- if(a.weights){
+ if(a.weights&&series(a.weights,+a.tractor + +a.count)){
  const nums=a.weights.trim().split(/\s+/).map(Number);
  if(nums.length<2||!nums.every(v=>Number.isSafeInteger(v)&&v>0))line('Neplatný zápis váženia.',true);
  else {const sum=nums.reduce((s,v)=>s+v,0);line('Váženie · '+fmt(sum)+' kg'+(Number.isFinite(total)?' · rozdiel '+fmt(sum-total)+' kg':''))}
@@ -151,6 +151,7 @@ function calc(a){instrument(a);loads(a);
 function plan(job){
  $('heading').textContent='Nadrozmer · '+job.code;$('err').textContent='';
  const f=$('fields'),a=job.load||{};f.replaceChildren(el('p',job.day+' · '+job.task+' · '+job.driver));
+ let history=a.history||'';
  const grid=el('div','','grid'),out=el('aside','');out.id='out';const design=el('div','','drawing');design.innerHTML='<div class="kicker">SCHÉMA · Posúvaj náklad priamo v nákrese. Výška a nápravy nie sú v mierke.</div><div id="drawing"></div><output id="where"></output><input type="range" min="0" step="1" id="offset" aria-label="Posun nákladu">';const panel=el('div','');panel.id='loadpanel';f.append(design,panel,out,grid);
 let dragging=null;
 const view=$('drawing');
@@ -168,6 +169,10 @@ for(const [k,values] of [['tractor',['2','3']],['shape',['Obrys','Bager']],['cou
 const lab=el('label',k==='tractor'?'Nápravy ťahača':k==='count'?'Nápravy návesu':'Zobrazenie nákladu'),sel=el('select','');sel.name=k;for(let v of values)sel.add(new Option(v,v));sel.value=a[k]||(k==='shape'?'Obrys':'3');lab.append(sel);grid.append(lab)}
 $('offset').oninput=e=>{const fields=$('form').elements;fields.pos.value=e.target.value;fields.pos.dispatchEvent(new Event('input',{bubbles:true}))};
 
+ const log=el('details',''),entries=el('pre','');
+ log.append(el('summary','Predchádzajúce váženia tejto zákazky'),entries);entries.style.whiteSpace='pre-wrap';entries.style.overflowWrap='anywhere';f.append(log);
+ function refreshLog(){entries.textContent=history;log.hidden=!history}
+ refreshLog();
  const pick=el('select','');pick.add(new Option('Vybrať model z katalógu…',''));
  for(const c of catalog)pick.add(new Option(c.brand+' '+c.model,c.brand+' '+c.model));
  grid.append(pick);
@@ -179,22 +184,28 @@ $('offset').oninput=e=>{const fields=$('form').elements;fields.pos.value=e.targe
  box.append(input);grid.append(box)
  }
  pick.onchange=()=>{if(pick.value){if($('form').elements.model.value&&!confirm('Zmena modelu vymaže údaje nákladu a kontroly. Pokračovať?'))return;
- for(let k of ['source','mass','len','width','height','cg','weights','tie','rigL'])$('form').elements[k].value='';
- $('form').elements.model.value=pick.value;resetChecks();calc(read())}};
+ archive();for(let k of ['source','mass','len','width','height','cg','weights','tie','rigL'])$('form').elements[k].value='';
+ $('form').elements.model.value=pick.value;resetChecks();last=read();calc(last)}};
  checks.forEach((v,i)=>{const label=el('label',v),c=el('input','');c.type='checkbox';c.name='ok'+i;c.checked=!!a[c.name];label.prepend(c);grid.append(label)});
  const read=()=>Object.fromEntries(new FormData($('form')));
+ let last=read();
+ function archive(){
+ if(!last.weights?.trim())return;
+ history=[new Date().toLocaleString('sk-SK')+' · '+last.trailer+' / '+last.model+' · poloha '+last.pos+' mm · náklad '+last.mass+' kg · '+last.tractor+' + '+last.count+' náprav · váha v kg: '+last.weights,history].filter(Boolean).join(String.fromCharCode(10));
+ refreshLog();last.weights=''
+ }
  function resetChecks(){grid.querySelectorAll('[type=checkbox]').forEach(c=>c.checked=false)}
  grid.oninput=e=>{
  if(['tractor','count','trailer'].includes(e.target.name)){
- for(let k of ['empty','limits','weights'])$('form').elements[k].value=''
+ archive();for(let k of ['empty','limits','weights'])$('form').elements[k].value=''
  }
  if(['pos','cg','mass','tare','wb','fifth','axle','pin','model','len','deck'].includes(e.target.name)&&$('form').elements.weights.value){
- $('form').elements.weights.value='';$('err').textContent='Po zmene zostavy treba zadať nové váženie.'
+ archive();$('form').elements.weights.value='';$('err').textContent='Po zmene zostavy treba zadať nové váženie.'
  }
- if(e.target.type!=='checkbox'&&e.target.name!=='notes')resetChecks();calc(read())};
+ if(e.target.type!=='checkbox'&&e.target.name!=='notes')resetChecks();last=read();calc(last)};
  calc(read());
  const print=el('button','Tlačiť plán');print.type='button';print.onclick=()=>window.print();f.append(print);
- $('form').onsubmit=e=>{e.preventDefault();const data=read();
+ $('form').onsubmit=e=>{e.preventDefault();const data=read();data.history=history;
  for(const k of Object.keys(data))data[k]=data[k].trim();
  if(!data.model||!data.trailer)return $('err').textContent='Zadaj stroj aj náves.';
  data.trailer=data.trailer.toUpperCase();
