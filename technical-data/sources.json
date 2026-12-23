@@ -1,0 +1,74 @@
+[
+  {
+    "manufacturer": "Caterpillar",
+    "url": "https://www.cat.com/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  },
+  {
+    "manufacturer": "Volvo CE",
+    "url": "https://www.volvoce.com/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  },
+  {
+    "manufacturer": "Komatsu",
+    "url": "https://www.komatsu.eu/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  },
+  {
+    "manufacturer": "Liebherr",
+    "url": "https://www.liebherr.com/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  },
+  {
+    "manufacturer": "Hitachi",
+    "url": "https://www.hitachicm.com/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  },
+  {
+    "manufacturer": "SANY",
+    "url": "https://www.sanyglobal.com/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  },
+  {
+    "manufacturer": "JCB",
+    "url": "https://www.jcb.com/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  },
+  {
+    "manufacturer": "Goldhofer",
+    "url": "https://www.goldhofer.com/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  },
+  {
+    "manufacturer": "Faymonville",
+    "url": "https://www.faymonville.com/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  },
+  {
+    "manufacturer": "Nooteboom",
+    "url": "https://www.nooteboom.com/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  },
+  {
+    "manufacturer": "Wirtgen",
+    "url": "https://www.wirtgen-group.com/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  },
+  {
+    "manufacturer": "Metso",
+    "url": "https://www.metso.com/",
+    "permission_status": "pending",
+    "permission_evidence": null
+  }
+]
