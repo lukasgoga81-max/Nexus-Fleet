@@ -5,7 +5,7 @@ on:
       trial:
         description: 'Intensive discovery trial (up to 10 minutes)'
         type: boolean
-        default: true
+        default: false
       hourly:
         description: 'Extended collection (up to 60 minutes)'
         type: boolean
@@ -39,12 +39,14 @@ jobs:
       - name: Extract authorized documents
         run: python technical-data/extract.py
       - name: Discover open-data candidates
+        if: ${{ inputs.trial || inputs.hourly }}
         continue-on-error: true
         env:
           CATALOG_TRIAL: ${{ (inputs.trial || inputs.hourly) && 'true' || 'false' }}
           CATALOG_SECONDS: ${{ inputs.hourly && '3300' || '600' }}
         run: python technical-data/discover.py
       - name: Collect open measurement candidates
+        if: ${{ inputs.trial || inputs.hourly }}
         run: python technical-data/open_measurements.py
       - name: Build catalog
         run: python technical-data/collector.py
