@@ -14,13 +14,6 @@
     "license": "CC0"
   },
   {
-    "source_url": "http://www.wikidata.org/entity/Q117434852",
-    "model_candidate": "Màquina excavadora Menck",
-    "manufacturer_candidate": "Menck",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
     "source_url": "http://www.wikidata.org/entity/Q124325669",
     "model_candidate": "Caterpillar 330",
     "manufacturer_candidate": "Caterpillar Inc.",
@@ -42,58 +35,9 @@
     "license": "CC0"
   },
   {
-    "source_url": "http://www.wikidata.org/entity/Q13817506",
-    "model_candidate": "Spider Light Strike Vehicle",
-    "manufacturer_candidate": "ST Kinetics",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q17014907",
-    "model_candidate": "Namco Pony Super",
-    "manufacturer_candidate": "Namco",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q17100613",
-    "model_candidate": "Motrice Pia",
-    "manufacturer_candidate": "Enrico Bernardi",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
     "source_url": "http://www.wikidata.org/entity/Q18192149",
     "model_candidate": "Caterpillar 349",
     "manufacturer_candidate": "Caterpillar Inc.",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q19873673",
-    "model_candidate": "Boeing Phantom Badger",
-    "manufacturer_candidate": "Q890212",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q27902683",
-    "model_candidate": "Mowag W300",
-    "manufacturer_candidate": "Mowag",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q27902688",
-    "model_candidate": "Magirus-Deutz Muni",
-    "manufacturer_candidate": "C.D. Magirus AG",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q28406170",
-    "model_candidate": "Plasan Guarder",
-    "manufacturer_candidate": "Plasan",
     "review_status": "pending",
     "license": "CC0"
   },
@@ -108,69 +52,6 @@
     "source_url": "http://www.wikidata.org/entity/Q30927456",
     "model_candidate": "Caterpillar 324D",
     "manufacturer_candidate": "Caterpillar Inc.",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q3238173",
-    "model_candidate": "Q3238173",
-    "manufacturer_candidate": "Liebherr Group",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q4273379",
-    "model_candidate": "MDK-2",
-    "manufacturer_candidate": "Malyshev Factory",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q4384323",
-    "model_candidate": "Q4384323",
-    "manufacturer_candidate": "Kirov Plant",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q4529433",
-    "model_candidate": "Q4529433",
-    "manufacturer_candidate": "Uralmash",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q7389260",
-    "model_candidate": "SCR-108",
-    "manufacturer_candidate": "White Motor Company",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q7858388",
-    "model_candidate": "Twinkle Toes",
-    "manufacturer_candidate": "Liebherr Group",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q8035225",
-    "model_candidate": "World's Fastest Pickup",
-    "manufacturer_candidate": "Dodge",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q83067178",
-    "model_candidate": "Q83067178",
-    "manufacturer_candidate": "Poclain",
-    "review_status": "pending",
-    "license": "CC0"
-  },
-  {
-    "source_url": "http://www.wikidata.org/entity/Q85742527",
-    "model_candidate": "Aptera Luna",
-    "manufacturer_candidate": "Aptera Motors",
     "review_status": "pending",
     "license": "CC0"
   },

@@ -46,17 +46,5 @@
     "configuration": "unknown",
     "review_status": "pending",
     "license": "CC0"
-  },
-  {
-    "model_candidate": "Twinkle Toes",
-    "manufacturer_candidate": "Liebherr Group",
-    "parameter": "overall_mass",
-    "value": 220000.0,
-    "unit": "kg",
-    "source_url": "https://www.wikidata.org/wiki/Special:EntityData/Q7858388.json",
-    "claim_id": "Q7858388$e26a106b-4c91-2e51-9413-c06813ca1f23",
-    "configuration": "unknown",
-    "review_status": "pending",
-    "license": "CC0"
   }
 ]

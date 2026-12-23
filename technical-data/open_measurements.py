@@ -1,4 +1,5 @@
 import json
+from civil import eligible
 import re
 import time
 import math
@@ -11,10 +12,11 @@ def main():
     path=ROOT/"discovery.json"
     if not path.exists():
         return
-    candidates=json.loads(path.read_text())
+    candidates=[r for r in json.loads(path.read_text(encoding="utf-8")) if eligible(r)]
     target=ROOT/"open_measurements.json"
     previous=json.loads(target.read_text()) if target.exists() else []
-    output=list(previous)
+    ids = {r["source_url"].rsplit("/", 1)[-1] for r in candidates}
+    output = [r for r in previous if eligible(r) and (r.get("claim_id") or "").split("$")[0] in ids]
     for candidate in candidates[:200]:
         qid=candidate["source_url"].rsplit("/",1)[-1]
         if not re.fullmatch(r"Q[0-9]+",qid):

@@ -24,7 +24,6 @@ def main():
                f"Added: {stats['added']} · Duplicate: {stats['duplicates']} · Skipped: {stats['skipped']}  \n"
                f"Configurations: {len(report)} · Conflicting: {sum(bool(r['conflicts']) for r in report)} · "
                f"Verified transport data: {sum(r['dimensions_verified'] for r in report)}\n")
-    summary += f"Separate military reference rows (unverified): {stats.get('references', 0)}\n"
     if not rows:
         summary += "No active measurements. Check source approvals, input files and extraction.\n"
     if os.getenv("GITHUB_STEP_SUMMARY"):
