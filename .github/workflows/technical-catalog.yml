@@ -50,6 +50,8 @@ jobs:
         run: python technical-data/open_measurements.py
       - name: Build catalog
         run: python technical-data/collector.py
+      - name: Validate configuration quality
+        run: python technical-data/quality.py
       - name: Verify SQLite integrity
         run: |
           python - <<'PY'
@@ -81,6 +83,7 @@ jobs:
           name: technical-catalog
           path: |
             technical-data/catalog.sqlite
+            technical-data/quality-report.json
             technical-data/discovery.json
             technical-data/open_measurements.json
           retention-days: 30
