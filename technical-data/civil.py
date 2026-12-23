@@ -2,6 +2,10 @@
 import re
 
 FAMILIES = {
+    "wirtgen": r"(?:wirtgen )?w *\d{2,3} *[a-z]{0,3}",
+    "kleemann": r"(?:kleemann )?(?:mc|mco|mr|msc|mss) *\d{2,3}(?:i|\(i\))? *(?:pro|evo2?|neoe?)?",
+    "dynapac": r"(?:dynapac )?pl *\d{2,4} *[a-z]{0,3}",
+    "bomag": r"(?:bomag )?bm *\d{2,4}/\d{2}(?:-\d)?",
     "yanmar": r"yanmar (?:vio|sv|v|c)\d{1,3}(?:[- ]?[a-z0-9]{1,4}){0,2}",
     "bobcat": r"bobcat (?:e|s|t|l)\d{2,3}[a-z]?",
     "doosan": r"doosan (?:dx|dl)\d{2,3}(?:lc)?(?:-\d+)?",

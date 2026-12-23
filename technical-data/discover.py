@@ -22,11 +22,20 @@ def main():
     target = ROOT / "discovery.json"
     previous = json.loads(target.read_text(encoding="utf-8")) if target.exists() else []
     merged = {r["source_url"]:r for r in previous if eligible(r)}
-    kinds = ("Q182661", "Q217416", "Q913743")
+    kinds = ("road", "Q904170", "Q182661", "Q217416", "Q913743")
     queries = [(kind, 0) for kind in kinds]
     successful = 0
     for kind, offset in queries:
-        query = QUERY.replace("KIND", kind) + f" OFFSET {offset}"
+        if kind == "road":
+            query = QUERY.replace("?item wdt:P31 wd:KIND; wdt:P176 ?maker.", """
+              VALUES ?label { "Wirtgen"@en "Wirtgen GmbH"@de "Wirtgen Group"@en
+                              "Kleemann"@en "Dynapac"@en "BOMAG"@en }
+              ?maker rdfs:label ?label.
+              ?item wdt:P176 ?maker.
+            """)
+        else:
+            query = QUERY.replace("KIND", kind)
+        query += f" OFFSET {offset}"
         remaining = deadline - time.monotonic()
         if remaining < 5:
             break

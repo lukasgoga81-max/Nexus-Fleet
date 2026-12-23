@@ -24,6 +24,17 @@ def refresh(db, root):
             if key in index:
                 raise ValueError(f"Duplicate model: {key}")
             index[key] = brand, model, row["category"], row["url"]
+    refs = root / "road-reference.json"
+    if refs.exists():
+        db.execute("""CREATE TABLE IF NOT EXISTS road_reference(
+            brand TEXT, model TEXT, source TEXT NOT NULL, facts TEXT NOT NULL,
+            PRIMARY KEY(brand,model))""")
+        db.execute("DELETE FROM road_reference")
+        for item in json.loads(refs.read_text(encoding="utf-8")):
+            key = item["brand"].casefold(), item["model"].casefold()
+            index[key] = item["brand"], item["model"], item["group"], item["source"]
+            db.execute("INSERT INTO road_reference VALUES(?,?,?,?)",
+                       (item["brand"],item["model"],item["source"],json.dumps(item,ensure_ascii=False)))
     for row in json.loads((root / "discovery.json").read_text(encoding="utf-8")):
         if not eligible(row):
             continue
