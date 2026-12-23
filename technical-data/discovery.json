@@ -42,9 +42,58 @@
     "license": "CC0"
   },
   {
+    "source_url": "http://www.wikidata.org/entity/Q13817506",
+    "model_candidate": "Spider Light Strike Vehicle",
+    "manufacturer_candidate": "ST Kinetics",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "source_url": "http://www.wikidata.org/entity/Q17014907",
+    "model_candidate": "Namco Pony Super",
+    "manufacturer_candidate": "Namco",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "source_url": "http://www.wikidata.org/entity/Q17100613",
+    "model_candidate": "Motrice Pia",
+    "manufacturer_candidate": "Enrico Bernardi",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
     "source_url": "http://www.wikidata.org/entity/Q18192149",
     "model_candidate": "Caterpillar 349",
     "manufacturer_candidate": "Caterpillar Inc.",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "source_url": "http://www.wikidata.org/entity/Q19873673",
+    "model_candidate": "Boeing Phantom Badger",
+    "manufacturer_candidate": "Q890212",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "source_url": "http://www.wikidata.org/entity/Q27902683",
+    "model_candidate": "Mowag W300",
+    "manufacturer_candidate": "Mowag",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "source_url": "http://www.wikidata.org/entity/Q27902688",
+    "model_candidate": "Magirus-Deutz Muni",
+    "manufacturer_candidate": "C.D. Magirus AG",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "source_url": "http://www.wikidata.org/entity/Q28406170",
+    "model_candidate": "Plasan Guarder",
+    "manufacturer_candidate": "Plasan",
     "review_status": "pending",
     "license": "CC0"
   },
@@ -91,6 +140,13 @@
     "license": "CC0"
   },
   {
+    "source_url": "http://www.wikidata.org/entity/Q7389260",
+    "model_candidate": "SCR-108",
+    "manufacturer_candidate": "White Motor Company",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
     "source_url": "http://www.wikidata.org/entity/Q7858388",
     "model_candidate": "Twinkle Toes",
     "manufacturer_candidate": "Liebherr Group",
@@ -98,9 +154,23 @@
     "license": "CC0"
   },
   {
+    "source_url": "http://www.wikidata.org/entity/Q8035225",
+    "model_candidate": "World's Fastest Pickup",
+    "manufacturer_candidate": "Dodge",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
     "source_url": "http://www.wikidata.org/entity/Q83067178",
     "model_candidate": "Q83067178",
     "manufacturer_candidate": "Poclain",
+    "review_status": "pending",
+    "license": "CC0"
+  },
+  {
+    "source_url": "http://www.wikidata.org/entity/Q85742527",
+    "model_candidate": "Aptera Luna",
+    "manufacturer_candidate": "Aptera Motors",
     "review_status": "pending",
     "license": "CC0"
   },
