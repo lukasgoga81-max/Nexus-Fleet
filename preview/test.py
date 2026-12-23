@@ -13,9 +13,16 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.click('#focus .primary')
         assert page.locator('#drawing svg').count()>=1
+        assert page.locator('.ax').count()==6
+        assert '≈' in page.inner_text('.ax:first-child strong')
+        first=page.inner_text('.ax:first-child strong')
+        page.fill('[name=limits]','1000 1000 1000 1000 1000 1000')
+        assert page.locator('.ax.over').count()==6
+        page.fill('[name=limits]','')
         before=page.inner_text('#out')
         page.locator('#offset').fill('850')
         assert page.input_value('[name=pos]')=='850'
+        assert first!=page.inner_text('.ax:first-child strong')
         assert before!=page.inner_text('#out')
         page.get_by_role('button',name='Uložiť',exact=True).click()
         page.reload()
