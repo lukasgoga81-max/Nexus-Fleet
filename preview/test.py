@@ -48,3 +48,35 @@ with sync_playwright() as p:
         assert page.locator('.block').count()==1
         assert not errors,errors
         print(width,'OK')
+        page.click('#today')
+        page.get_by_role('button',name='Súpravy',exact=True).click()
+        assert page.locator('.profile').count()==13
+        for i,truck in [(0,True),(9,False)]:
+            page.get_by_role('button',name='Vytvoriť kartu').nth(i).click()
+            if truck:
+                page.select_option('[name=id]','NF-701')
+                page.fill('[name=wb]','3600')
+                page.fill('[name=fifth]','3250')
+            else:
+                page.fill('[name=id]','TestPL')
+                page.fill('[name=deck]','10000')
+                page.fill('[name=pin]','-1000')
+                page.fill('[name=axle]','8500')
+            page.fill('[name=ax]','3')
+            page.fill('[name=doc]','test')
+            page.fill('[name=axisMax]','8000 9000 9000')
+            page.get_by_role('button',name='Uložiť',exact=True).click()
+            assert not page.locator('#dlg').is_visible(),page.inner_text('#err')
+        page.get_by_role('button',name='Dispečing',exact=True).click()
+        page.click('#focus .primary')
+        page.select_option('.pair select','0')
+        page.on('dialog',lambda d:d.accept())
+        page.click('.pair button')
+        assert page.input_value('[name=trailer]')=='TestPL'
+        assert page.input_value('[name=deck]')=='10000'
+        assert not page.input_value('[name=empty]')
+        page.get_by_role('button',name='Uložiť',exact=True).click()
+        page.reload()
+        page.click('#focus .primary')
+        assert 'Scania' in page.inner_text('#snapshot')
+        assert not errors,errors

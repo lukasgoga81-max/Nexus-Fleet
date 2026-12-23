@@ -38,16 +38,19 @@ svg{display:block;width:100%}.drawing{padding:10px 20px}.drawing svg{max-height:
 #loadpanel{margin:12px 0;color:#415367;font-size:12px}.loads{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:7px}.ax{border-radius:6px;border:1px solid #d4dfe5;padding:11px;background:#f4f8fa}.ax>strong{display:block;color:#112336;font:700 17px var(--mono);letter-spacing:-.7px;margin:6px 0}.ax>div{display:flex;justify-content:space-between;margin-top:3px}.ax small{display:block;margin-top:6px}.ax .rail{position:relative;margin:10px 0;background:#d9e3eb;height:6px;border-radius:4px}.rail div{background:#00877f;border-radius:4px}.rail i{position:absolute;background:#243648;height:12px;top:-3px;width:2px}.over .rail div{background:#cc431a}.over,.axwarn{background:#fff1e5;color:#983109}.over small{color:#982505}.axwarn{padding:9px;margin-bottom:8px}.drawing svg{max-height:300px}#drawing{touch-action:pan-y}.drag{cursor:ew-resize}#offset{padding:0;cursor:ew-resize}.drawing{padding-bottom:15px}#loadpanel p{line-height:1.55}.drawing .kicker{line-height:1.7}.ax{break-inside:avoid}
 .pickers{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}.shape{display:grid;align-content:space-between;font-size:11px;padding:8px;color:#425568;background:#f3f6f8}.shape[aria-pressed=true]{color:white;background:#183245;border-color:#00bda1;box-shadow:inset 0 -3px #23c1ad}.shape span{margin-top:5px}.thumb{width:93px;margin:0}.thumb svg{height:42px}
 @media print{.pickers{display:none}}@media(max-width:600px){.pickers{display:flex;overflow:auto;max-width:100%}.shape{flex:0 0 105px}.thumb{width:66px}}
+main.garageMode>:not(#garage):not(footer):not(#msg){display:none!important}.riglist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px;margin-bottom:20px}
+article.profile,article.profile:first-child{display:block;white-space:normal;overflow-wrap:anywhere;border-radius:8px;padding:18px;border:1px solid #d5dde2}article.profile h3{margin:6px 0;color:#122535;font-size:19px}article.profile a{display:block;margin:10px 0;color:#09685e}.pair{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}.pair small{width:100%}dialog:has(#fields>.grid){width:min(1120px,97vw)}#snapshot{background:#e2eef5;padding:10px;margin-bottom:10px}#snapshot:empty{display:none}#snapshot pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:650px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:9px 3px}}
 </style>
-<header><div><b>NEXUS <em>FLEET</em></b> <nav><button>Dispečing</button><button>Technika</button><button>Katalóg</button><button>Nadrozmer</button></nav><small>DEMO · LOKÁLNE</small></div></header>
-<main>
+<header><div><b>NEXUS <em>FLEET</em></b> <nav><button>Dispečing</button><button>Technika</button><button>Katalóg</button><button>Nadrozmer</button><button>Súpravy</button></nav><small>DEMO · LOKÁLNE</small></div></header>
+<main><section id="garage" hidden></section>
 <div class="bar"><h1 id="title"></h1><button id="today">Dnes</button><button id="prev">‹</button><input type="date" id="day" aria-label="Deň"><button id="next">›</button><button class="primary" id="add"></button></div>
 <div class="cards" id="cards"></div><section id="focus"></section><div class="bar"><input id="q" placeholder="Hľadať…" aria-label="Hľadať"><select id="group" aria-label="Kategória"></select><button id="shift"></button><button id="free"></button></div><section id="board"></section>
 <p id="msg" role="alert"></p><section id="list"></section><footer><details><summary>Záloha a obnova</summary><button id="backup">Uložiť JSON</button><label>Obnoviť zo zálohy<input id="restore" type="file" accept=".json"></label></details><small>Len skúšobné údaje. Záznamy zostávajú v tomto zariadení. Papierové stazky ostávajú zachované.</small></footer></main>
 <dialog id="dlg"><form id="form"><h2 id="heading"></h2><div id="fields"></div><p id="err" role="alert"></p><button type="button" id="cancel">Zrušiť</button> <button class="primary">Uložiť</button></form></dialog>
 <script>
-const catalog=[{"brand": "Caterpillar", "model": "323", "group": "Nezaradené"}, {"brand": "Caterpillar", "model": "324D", "group": "Nezaradené"}, {"brand": "Caterpillar", "model": "330", "group": "Nezaradené"}, {"brand": "Caterpillar", "model": "349", "group": "Nezaradené"}, {"brand": "Caterpillar", "model": "352F", "group": "Nezaradené"}, {"brand": "JCB", "model": "js215LC", "group": "Nezaradené"}, {"brand": "KTEG", "model": "KMC1600S", "group": "Nezaradené"}, {"brand": "Komatsu", "model": "PC138", "group": "Nezaradené"}, {"brand": "Liebherr", "model": "A 904 C Litronic", "group": "Nezaradené"}, {"brand": "Liebherr", "model": "R 912", "group": "Nezaradené"}, {"brand": "Takeuchi", "model": "TB2150R", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB216", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB217R", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB219", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB225", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB230", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB235-2", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB240", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB250-2", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB257FR", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB260", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB280FR", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB290-2", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB320", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB325R", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB335R", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB350R", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB370", "group": "Bager"}, {"brand": "Yanmar", "model": "C08 Hi Tip", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C08-A Diesel", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C08-AG Petrol", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C08e", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C12R-C", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C30R-3", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C30R-3TV", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C50R-5B", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C50R-5BTV", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "SV08-1C", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV10", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV100-7", "group": "Midi bager"}, {"brand": "Yanmar", "model": "SV100-7-2PB", "group": "Midi bager"}, {"brand": "Yanmar", "model": "SV17VT", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV17e", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV20VT", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV26-7", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV39-7", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV60-6B", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV86-7", "group": "Midi bager"}, {"brand": "Yanmar", "model": "SV86-7-2PB", "group": "Midi bager"}, {"brand": "Yanmar", "model": "V100", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V120", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V7", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V70S", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V7HW", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V80", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V8e", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "ViO12-2A", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO17", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO23-6", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO27-7", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO33-7", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO38-7", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO50-6B", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO57-6B", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO80-1", "group": "Midi bager"}];
-const $=id=>document.getElementById(id),key='nexus-preview-axle3',tabs=[...document.querySelectorAll('nav button')];
+const catalog=[{brand:'Komatsu',model:'WA500',group:'Kolesový nakladač'},{brand:'Caterpillar',model:'930G',group:'Kolesový nakladač'},{"brand": "Caterpillar", "model": "323", "group": "Nezaradené"}, {"brand": "Caterpillar", "model": "324D", "group": "Nezaradené"}, {"brand": "Caterpillar", "model": "330", "group": "Nezaradené"}, {"brand": "Caterpillar", "model": "349", "group": "Nezaradené"}, {"brand": "Caterpillar", "model": "352F", "group": "Nezaradené"}, {"brand": "JCB", "model": "js215LC", "group": "Nezaradené"}, {"brand": "KTEG", "model": "KMC1600S", "group": "Nezaradené"}, {"brand": "Komatsu", "model": "PC138", "group": "Nezaradené"}, {"brand": "Liebherr", "model": "A 904 C Litronic", "group": "Nezaradené"}, {"brand": "Liebherr", "model": "R 912", "group": "Nezaradené"}, {"brand": "Takeuchi", "model": "TB2150R", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB216", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB217R", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB219", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB225", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB230", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB235-2", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB240", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB250-2", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB257FR", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB260", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB280FR", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB290-2", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB320", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB325R", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB335R", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB350R", "group": "Bager"}, {"brand": "Takeuchi", "model": "TB370", "group": "Bager"}, {"brand": "Yanmar", "model": "C08 Hi Tip", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C08-A Diesel", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C08-AG Petrol", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C08e", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C12R-C", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C30R-3", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C30R-3TV", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C50R-5B", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "C50R-5BTV", "group": "Pásový nosič"}, {"brand": "Yanmar", "model": "SV08-1C", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV10", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV100-7", "group": "Midi bager"}, {"brand": "Yanmar", "model": "SV100-7-2PB", "group": "Midi bager"}, {"brand": "Yanmar", "model": "SV17VT", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV17e", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV20VT", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV26-7", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV39-7", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV60-6B", "group": "Minibager"}, {"brand": "Yanmar", "model": "SV86-7", "group": "Midi bager"}, {"brand": "Yanmar", "model": "SV86-7-2PB", "group": "Midi bager"}, {"brand": "Yanmar", "model": "V100", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V120", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V7", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V70S", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V7HW", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V80", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "V8e", "group": "Kolesový nakladač"}, {"brand": "Yanmar", "model": "ViO12-2A", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO17", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO23-6", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO27-7", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO33-7", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO38-7", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO50-6B", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO57-6B", "group": "Minibager"}, {"brand": "Yanmar", "model": "ViO80-1", "group": "Midi bager"}];
+const $=id=>document.getElementById(id),key='nexus-preview-rigs4',tabs=[...document.querySelectorAll('nav button')];
 const seed=()=>[['Nákladné 7,5 t',1],['Fekálna cisterna',1],['Hydraulická ruka',2],['Hákový nosič',1],['Sklápač 8×4',1],['Sklápač 8×6',1],['Ťahač s návesom',4],['Bager',3],['Kĺbový nakladač',2],['Traktor',3]].flatMap(([type,n],i)=>Array.from({length:n},(_,j)=>({code:'NF-'+(i+1)+'0'+(j+1),type,group:i<7?'Doprava':'Mechanizácia',state:'Voľné'})));
 let db={fleet:seed(),jobs:[]},tab=0,raw=null,locked=false;
 try{raw=localStorage.getItem(key);if(raw){const d=JSON.parse(raw);if(!Array.isArray(d.jobs)||!Array.isArray(d.fleet))throw Error();db=d}}catch{locked=true;$('msg').textContent='Úložisko nedostupné. Režim iba na čítanie.'}
@@ -57,6 +60,8 @@ function el(tag,str,cls=''){let e=document.createElement(tag);e.textContent=str;
 function choose(i){if(i!==0)free=false;tab=i;$('q').value='';tabs.forEach((b,j)=>b.className=i===j?'active':'');const g=$('group');g.replaceChildren(new Option('Všetky kategórie',''));for(let v of new Set((i===2?catalog:db.fleet).map(a=>a.group)))g.add(new Option(v,v));render()}
 const active=j=>j.state!=='Hotovo';
 function render(){
+$('garage').hidden=tab!==4;document.querySelector('main').classList.toggle('garageMode',tab===4);
+if(tab===4){garage();return}
 const jobs=db.jobs.filter(j=>j.day===$('day').value).sort((a,b)=>a.start.localeCompare(b.start)),fleet=db.fleet;
 $('title').textContent=['Plán flotily','Vozový park','Civilná technika','Nadmerná a nadrozmerná preprava'][tab];$('day').hidden=tab!==0&&tab!==3;$('add').hidden=tab===2||locked;$('add').textContent=tab===1?'+ Technika':'+ Zákazka';
 const stats=tab===2?[['Modely',catalog.length],['Výrobcovia',new Set(catalog.map(a=>a.brand)).size],['Kategórie',new Set(catalog.map(a=>a.group)).size],['Overené zostavy',0]]:tab===1?[['Spolu',fleet.length],...['Doprava','Mechanizácia','Subdodávka'].map(g=>[g,fleet.filter(a=>a.group===g).length])]:[['Zákazky',jobs.length],...['Plán','V práci','Hotovo'].map(s=>[s,jobs.filter(j=>j.state===s).length])];
@@ -167,7 +172,7 @@ view.onpointermove=e=>{if(!dragging)return;
  $('offset').value=Math.round(dragging.offset+(e.clientX-dragging.start)*dragging.factor);$('offset').dispatchEvent(new Event('input'))};
 view.onlostpointercapture=()=>dragging=null;
 
-for(const [k,values] of [['tractor',['2','3']],['shape',shapes],['count',['2','3','4','5','6']]]){
+for(const [k,values] of [['tractor',['2','3','4','5']],['shape',shapes],['count',['1','2','3','4','5','6','7','8','9','10']]]){
 const lab=el('label',k==='tractor'?'Nápravy ťahača':k==='count'?'Nápravy návesu':'Zobrazenie nákladu'),sel=el('select','');sel.name=k;for(let v of values)sel.add(new Option(v,v));sel.value=a[k]||(k==='shape'?'Obrys':'3');lab.append(sel);grid.append(lab)}
 $('offset').oninput=e=>{const fields=$('form').elements;fields.pos.value=e.target.value;fields.pos.dispatchEvent(new Event('input',{bubbles:true}))};
 
@@ -194,7 +199,25 @@ $('offset').oninput=e=>{const fields=$('form').elements;fields.pos.value=e.targe
  archive();for(let k of ['source','mass','len','width','height','cg','weights','tie','rigL'])$('form').elements[k].value='';
  $('form').elements.model.value=pick.value;$('form').elements.shape.value=categoryShape(catalog[pick.selectedIndex-1]);resetChecks();last=read();calc(last)}};
  checks.forEach((v,i)=>{const label=el('label',v),c=el('input','');c.type='checkbox';c.name='ok'+i;c.checked=!!a[c.name];label.prepend(c);grid.append(label)});
- const read=()=>Object.fromEntries(new FormData($('form')));
+ let pair=a.pair||'';
+ const read=()=>({...Object.fromEntries(new FormData($('form'))),pair});
+ const snapshot=el('div','');snapshot.id='snapshot';
+ function showRig(){
+ snapshot.replaceChildren();
+ if(!pair)return;
+ const [t,r]=JSON.parse(pair);
+ const det=el('details','');
+ det.append(el('summary',t.brand+' '+t.series+' / '+r.brand+' '+r.series+' · parametre pri načítaní'));
+ for(const card of [t,r])det.append(el('pre',[card.id,...shared.concat(card===t?motor:tow).filter(([k])=>card[k]).map(([k,label])=>label+' · '+card[k])].join('\n')));
+ snapshot.append(det)
+ }
+ const pickerRig=pairPanel(job,a,(t,r)=>{
+ archive();pair=JSON.stringify([t,r]);
+ const data={tractor:t.ax,count:r.ax,trailer:r.id,wb:t.wb,fifth:t.fifth,deck:r.deck,bed:r.bed,floor:r.floor,pin:r.pin,axle:r.axle,limits:t.axisMax&&r.axisMax?t.axisMax+' '+r.axisMax:'',tare:'',empty:'',weights:'',rigL:'',rigH:'',rigW:'',pos:'',tie:''};
+ for(const [key,value] of Object.entries(data))$('form').elements[key].value=value||'';
+ resetChecks();showRig();last=read();calc(last);$('err').textContent=''
+ });
+ f.insertBefore(pickerRig,design);f.insertBefore(snapshot,design);showRig();
  let last=read();
  function archive(){
  if(!last.weights?.trim())return;
@@ -203,6 +226,9 @@ $('offset').oninput=e=>{const fields=$('form').elements;fields.pos.value=e.targe
  }
  function resetChecks(){grid.querySelectorAll('[type=checkbox]').forEach(c=>c.checked=false)}
  grid.oninput=e=>{
+ if(pair&&['tractor','count','trailer','wb','fifth','pin','axle','deck','bed','floor'].includes(e.target.name)){
+ pair='';showRig();$('err').textContent='Po zmene geometrie platí ručný režim. Kontroly z technických kariet sú vypnuté.';
+ }
  if(['tractor','count','trailer'].includes(e.target.name)){
  archive();for(let k of ['empty','limits','weights'])$('form').elements[k].value=''
  }
@@ -230,12 +256,104 @@ $('restore').onchange=async e=>{try{
  const file=e.target.files[0];if(!file)return;if(file.size>5000000)throw Error();
  const v=JSON.parse(await file.text()),str=x=>typeof x==='string'&&x.trim().length;
  if(!Array.isArray(v.fleet)||!Array.isArray(v.jobs)||!v.fleet.length||!v.fleet.every(a=>[a.code,a.type,a.group,a.state].every(str))||new Set(v.fleet.map(a=>norm(a.code))).size!==v.fleet.length)throw Error();
+ if(v.rigs&&(!Array.isArray(v.rigs)||!v.rigs.every(validRig)||new Set(v.rigs.map(r=>rid(r.id))).size!==v.rigs.length))throw Error();
  for(const j of v.jobs){
+ if(j.load?.pair){let parts=JSON.parse(j.load.pair);if(!Array.isArray(parts)||parts.length!==2||!parts.every(validRig)||parts[0].id!==j.code||rid(parts[1].id)!==rid(j.load.trailer))throw Error()}
  if(![j.driver,j.task,j.day,j.start,j.end,j.state].every(str)||j.start>=j.end||!v.fleet.some(a=>a.code===j.code)||j.load&&(!str(j.load.trailer)||!str(j.load.model)||!Object.values(j.load).every(x=>typeof x==='string')))throw Error();
  if(v.jobs.some(o=>o!==j&&overlap(j,o)&&(o.code===j.code||norm(o.driver)===norm(j.driver)||sameTrailer(j.load,o.load))))throw Error()
  }
  if(confirm('Nahradiť lokálne údaje zálohou? '+v.fleet.length+' kusov techniky, '+v.jobs.length+' zákaziek.')&&save(v))choose(0)
 }catch{$('msg').textContent='Neplatná alebo konfliktná záloha.'}finally{e.target.value=''}};
+const brands=[["Scania","R","Konfigurácie vrátane 6×4","https://www.scania.com/sk/sk/home/products/trucks/r-series/r-series-specifications.html"],["Volvo","FH16","Výkon 540 – 780 hp podľa trhu","https://www.volvotrucks.com/en-en/trucks/models/volvo-fh16.html"],["MAN","TGX","Príklad motora D1556 · 294 kW","https://www.man.eu/sk/sk/nakladny-automobil/vsetky-modely/man-tgx/specifikacie/specifikacie-tgx.html"],["Mercedes-Benz","Arocs","Ťažká preprava · špeciálna verzia","https://www.mercedes-benz-trucks.com/sk/sk/trucks/arocs-500-t.html"],["IVECO","S-Way","Diesel · napr. 4×2, 6×2C a 6×2P","https://www.iveco.com/slovakia/S-Way/S-Way-Artic"],["DAF","XG","Diaľková doprava · rad XG","https://www.daf.com/en/news-and-media/news-articles/global/2021/q2/daf-is-starting-the-future-with-an-entirely-new-line-up-of-trucks-short"],["Renault Trucks","T High","Diaľková doprava","https://www.renault-trucks.sk/product/renault-trucks-t-high"],["Goldhofer","STZ-L MPA","Nútené riadenie a priehlbiny na kolesá","https://www.goldhofer.com/en/semitrailers/semi-stz-l-h-mpa-wheel-recess"],["Nooteboom","EURO","Hlbinný podvalník","https://www.nooteboom.com/trailers/eurotrailer/euro-low-loader/"],["Faymonville","MultiMAX","2 až 10 náprav podľa variantu","https://www.faymonville.com/products/semi-trailer/multimax/"],["Schmitz Cargobull","S.CS UNIVERSAL","Plachtový náves","https://www.cargobull.com/en/use/general-cargo/s-cs-universal"],["Krone","Profi Liner","Plachtový náves","https://www.krone-trailer.com/en/products/curtain-semitrailer/profi-liner/"],["Schwarzmüller","Segment","Dvojnápravový oceľový sklápací náves","https://schwarzmueller.com/en/vehicles/tipper-vehicles/tipper-semitrailers-segmental/2-axle-steel-segment-tipper-semitrailer-wheelbase-1810/?pdf=1#page=2"]];
+const types=['Ťahač','Náves','Podvalník'];
+const shared=[['brand','Výrobca'],['series','Model / variant'],['year','Rok výroby',1],['vin','VIN'],['ax','Počet náprav',1],['own','Vlastná hmotnosť · kg',1],['grossMax','Technické maximum vozidla · kg',1],['axisMax','Limity náprav odpredu · kg, oddelené medzerami'],['spacing','Rozstupy náprav · mm, oddelené medzerami'],['coupling','Priemer čapu',['','2″','3,5″']],['pinMax','Max. zvislé zaťaženie spoja · kg',1],['coupleHeight','Spojovacia výška · mm',1],['length','Celková dĺžka · mm',1],['width','Šírka · mm',1],['height','Výška · mm',1],['doc','Zdroj / revízia / dátum váženia'],['memo','Poznámky']];
+const motor=[['drive','Podvozok',['','4×2','4×4','6×2','6×4','6×6','8×2','8×4','8×6','8×8','10×4','Iný']],['power','Výkon · kW',1],['torque','Krútiaci moment · Nm',1],['euro','Emisná trieda'],['cab','Kabína'],['gear','Prevodovka'],['wb','Účinný rázvor · mm',1],['fifth','Od prednej nápravy po točnicu · mm',1],['train','Technické maximum súpravy · kg',1]];
+const tow=[['design','Vyhotovenie',['Plachta','Sklápací','Cisterna','Plošina','Chladiarenský','Nízkozdvižný','Hlbinný','Teleskopický','Modulový','Iný']],['deck','Aktuálna ložná dĺžka · mm',1],['bed','Šírka plochy · mm',1],['floor','Výška plochy s podložkami · mm',1],['pin','Čap od čela plochy · mm',-1],['axle','Stred skupiny od čela · mm',1],['extension','Max. predĺženie · mm',0],['payload','Max. užitočná hmotnosť · kg',1],['steer','Riadené / zdvíhacie nápravy'],['ramp','Nájazdy a ich nosnosť'],['anchors','Kotviace body / LC']];
+const rid=s=>norm(s).replace(/[ -]/g,'');
+const profiles=()=>db.rigs||[];
+function validRig(a){
+ if(!a||!types.includes(a.kind)||!['id','brand','series','doc','ax'].every(k=>typeof a[k]==='string'&&a[k].trim())||!Object.values(a).every(x=>typeof x==='string'))return false;
+ const n=+a.ax;
+ if(!Number.isInteger(n)||n<(a.kind===types[0]?2:1)||n>(a.kind===types[0]?5:10))return false;
+ if(a.drive&&a.drive!=='Iný'&&parseInt(a.drive)!==n*2)return false;
+ if((a.axisMax&&!series(a.axisMax,n))||(a.spacing&&!series(a.spacing,n-1)))return false;
+ if(+a.own>+a.grossMax&&+a.grossMax)return false;
+ return shared.concat(a.kind===types[0]?motor:tow).every(([k,l,m])=>!a[k]||m===undefined||(Array.isArray(m)?m.includes(a[k]):Number.isInteger(+a[k])&&+a[k]>=(m===-1?-100000:m)&&+a[k]<=2000000))
+}
+function garage(){
+ const panel=$('garage');panel.replaceChildren();
+ const tools=el('div','','bar');
+ for(const k of types){let b=el('button','+ '+k,'primary');b.onclick=()=>card(k);tools.append(b)}
+ panel.append(tools,el('p','Vyber modelový rad alebo pridaj vlastnú značku. Rozmery, hmotnosti a limity vyplň podľa konkrétneho vyhotovenia.'));
+ const list=el('div','','riglist');panel.append(list);
+ for(let a of profiles()){
+ let block=el('article','','profile');block.append(el('small',a.kind.toUpperCase()+'   /   '+a.id),el('h3',a.brand+' '+a.series),el('p',[a.drive||a.design,a.ax+' nápr.',a.own?fmt(+a.own)+' kg':'Hmotnosť chýba'].join(' · ')));
+ let b=el('button','Technická karta');b.onclick=()=>card(a.kind,a);block.append(b);list.append(block)
+ }
+ panel.append(el('h2','Podklady výrobcov'));
+ const library=el('div','','riglist');panel.append(library);
+ brands.forEach(([brand,model,note,url],i)=>{
+ const box=el('article','','profile'),link=el('a','Podklad výrobcu ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+ const b=el('button','Vytvoriť kartu');b.onclick=()=>card(types[i<7?0:i<10?2:1],null,i);
+ box.append(el('small',i<7?'ŤAHAČ':i<10?'PODVALNÍK':'NÁVES'),el('h3',brand+' '+model),el('p',note),link,b);library.append(box)
+ })
+}
+function card(kind,old,idx){
+ const truck=kind===types[0],grid=el('div','','grid'),f=$('fields');
+ $('heading').textContent=kind+' · technická karta';$('err').textContent='';f.replaceChildren(grid);
+ const values=old||{brand:brands[idx]?.[0],series:brands[idx]?.[1],design:kind===types[2]?'Iný':'Iný'};
+ for(const [k,l,mode] of [['id',truck?'Vozidlo v evidencii':'EČV / číslo návesu',truck?['',...db.fleet.filter(a=>a.group!=='Mechanizácia').map(a=>a.code)]:undefined],...shared,...(truck?motor:tow)]){
+ const label=el('label',l),input=el(Array.isArray(mode)?'select':'input','');
+ if(Array.isArray(mode))for(const v of mode)input.add(new Option(v||'Vyber…',v));
+ else if(mode!==undefined){input.type='number';input.min=mode===-1?-100000:mode;input.max=2000000}
+ input.name=k;input.value=values[k]||'';input.required=['id','brand','series','doc','ax'].includes(k);
+ if(k==='id'&&old)input.disabled=true;
+ label.append(input);grid.append(label)
+ }
+ f.append(el('p','Povinné sú označenie, výrobca, model, počet náprav a zdroj. Chýbajúci ťahač najskôr pridaj cez Techniku. Zmena karty nemení uložené plány.'));
+ $('form').onsubmit=e=>{
+ e.preventDefault();const a=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));a.kind=kind;if(old)a.id=old.id;
+ const fail=t=>{$('err').textContent=t};
+ if(!validRig(a))return fail('Skontroluj počet náprav, pohon, rozstupy, limity a hmotnosti. Ťahač má 2 – 5 náprav, prípojné vozidlo 1 – 10.');
+ if(profiles().some(x=>x!==old&&(rid(x.id)===rid(a.id)||a.vin&&rid(x.vin||'')===rid(a.vin))))return fail('Rovnaké označenie alebo VIN už existuje.');
+ if(save({...db,rigs:old?profiles().map(x=>x===old?a:x):profiles().concat(a)})){$('dlg').close();garage()}
+ };$('dlg').showModal();$('dlg').scrollTop=0
+}
+function pairPanel(job,a,apply){
+ const box=el('div','','pair'),truck=profiles().find(t=>t.kind===types[0]&&t.id===job.code);
+ const options=profiles().filter(t=>t.kind!==types[0]),sel=el('select',''),use=el('button','Načítať zostavu','primary');
+ use.type='button';sel.add(new Option('Vybrať náves alebo podvalník…',''));
+ options.forEach((v,i)=>sel.add(new Option(v.id+' · '+v.brand+' '+v.series,i)));
+ box.append(el('b',truck?truck.brand+' '+truck.series:job.code+' · bez karty ťahača'),sel,use);
+ const hint=el('small',truck?'Vyber prípojné vozidlo.':'Kartu pridaj v časti Súpravy. Ručný režim zostáva dostupný.');box.append(hint);
+ use.disabled=!truck;
+ use.onclick=()=>{
+ const trailer=options[sel.value];if(!trailer){hint.textContent='Vyber náves alebo podvalník.';return}
+ if(truck.coupling&&trailer.coupling&&truck.coupling!==trailer.coupling){hint.textContent='Nezhodný priemer čapu.';return}
+ if(!confirm('Nahradiť parametre súpravy v pláne? Znovu zadaj váženie prázdnej súpravy a celkové rozmery.'))return;
+ apply(truck,trailer)
+ };return box
+}
+function checkRig(a,z,warn){
+ if(!a.pair)return;
+ const [t,r]=JSON.parse(a.pair);
+ if(!t.coupling||!r.coupling)warn('Skontroluj priemer čapu a točnice.');
+ if(!t.coupleHeight||!r.coupleHeight||t.coupleHeight!==r.coupleHeight)warn('Over spojovaciu výšku pre túto kombináciu.');
+ const check=(v,max,label)=>{if(max&&Number.isFinite(v)&&v>+max)warn(label+' · nad zadaným limitom o '+fmt(Math.ceil(v-max))+' kg')};
+ if(+a.mass)check(+a.mass,r.payload,'Náklad');
+ if(+a.tare&&+a.mass)check(+a.mass + +a.tare,t.train,'Hmotnosť súpravy');
+ for(const [values,label] of [[z.gross,'Odhad'],[z.measured,'Váženie']])if(values){
+ const tractor=values.slice(0,z.t).reduce((a,b)=>a+b,0);
+ check(tractor,t.grossMax,label+' · ťahač');
+ if(t.own){
+ const joint=tractor-Number(t.own);
+ if(joint<0)warn('Skontroluj hmotnosť samostatného ťahača.');
+ else{check(joint,t.pinMax,label+' · točnica');check(joint,r.pinMax,label+' · čap');
+ check(values.reduce((a,b)=>a+b,0)-Number(t.own),r.grossMax,label+' · náves s nákladom')}
+ }else warn('Bez hmotnosti samostatného ťahača nemožno posúdiť celkové zaťaženie čapu.')
+ }
+}
+
 const today=$('day').value;
 const sample={model:'Pásový bager · DEMO 24',trailer:'PL-03',mass:'24000',tare:'18500',len:'9400',height:'3100',width:'2750',deck:'10500',bed:'2550',floor:'890',rigH:'3650',rigW:'2550',pos:'550',cg:'4100',pin:'-1200',axle:'8700',rigL:'16800',source:'Fiktívna zostava na skúšku',shape:'Bager',count:'3',tractor:'3',empty:'5500 3200 3200 2200 2200 2200',wb:'3600',fifth:'3250',route:'Prešov → Sabinov'};
 if(!raw){
@@ -287,7 +405,7 @@ function machine(shape,excav,id){
 }
 
 function sketch(a,id='hero',solo=false){
- const z=reactions(a),d=+a.deck,l=+a.len,p=+a.pos;
+ if(!solo&&(![2,3].includes(+a.tractor)||![2,3,4,5,6].includes(+a.count)))return '';const z=reactions(a),d=+a.deck,l=+a.len,p=+a.pos;
  if(!(d>0&&l>0&&p>=0&&a.pos!==''))return '';
  const t=+a.tractor===2?2:3,n=[2,3,4,5,6].includes(+a.count)?+a.count:3;
  const scale=560/Math.max(d,p+l,Number(a.axle)||0),X=m=>300+scale*m;
@@ -335,7 +453,7 @@ function series(s,count){
 }
 function reactions(a){
  const t=Number(a.tractor),r=Number(a.count),N=t+r;
- if(![2,3].includes(t)||![2,3,4,5,6].includes(r))return {error:'Vyber počet aktívnych náprav.'};
+ if(![2,3].includes(t)||![2,3,4,5,6].includes(r))return {error:'Iba evidencia. Statický odhad a profil sú dostupné pre 2 – 3 nápravy ťahača a 2 – 6 náprav jednej skupiny návesu.'};
  const empty=series(a.empty,N),measured=series(a.weights,N),limits=series(a.limits,N);
  const result={t,r,N,empty,measured,limits};
  function stop(error){return {...result,error}}
@@ -356,7 +474,7 @@ function loads(a){
  const root=$('loadpanel');root.replaceChildren();
  const z=reactions(a);
  const warn=s=>root.append(el('div',s,'axwarn'));
- if(z.error)warn(z.error);
+ if(z.error)warn(z.error);checkRig(a,z,warn);
  if(!z.N)return;
  if(a.weights&&!z.measured)warn('Počet alebo formát vážených hodnôt nesedí so zostavou.');
  if(a.limits&&!z.limits)warn('Limity sa nepoužili. Zadaj jednu kladnú hodnotu na každú nápravu.');
