@@ -1,0 +1,147 @@
+{
+  "operating_mass": {
+    "unit": "kg",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "transport_mass": {
+    "unit": "kg",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "base_machine_mass": {
+    "unit": "kg",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "attachment_mass": {
+    "unit": "kg",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "counterweight_mass": {
+    "unit": "kg",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "transport_length": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "transport_width": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "transport_height": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "overall_length": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "overall_width": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "overall_height": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "track_width": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "track_gauge": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "track_contact_length": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "wheelbase": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "ground_clearance": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "center_of_gravity_x": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "center_of_gravity_y": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "center_of_gravity_z": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "rated_payload": {
+    "unit": "kg",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "rated_lashing_force": {
+    "unit": "N",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "deck_length": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "deck_width": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "deck_height": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "axle_spacing": {
+    "unit": "mm",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "rated_axle_load": {
+    "unit": "kg",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "kingpin_load": {
+    "unit": "kg",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "tare_mass": {
+    "unit": "kg",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  },
+  "gross_mass": {
+    "unit": "kg",
+    "configuration_required": true,
+    "engineering_use_requires_verification": true
+  }
+}
