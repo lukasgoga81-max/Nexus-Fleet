@@ -39,6 +39,8 @@ jobs:
         env:
           CATALOG_TRIAL: ${{ inputs.trial && 'true' || 'false' }}
         run: python technical-data/discover.py
+      - name: Collect open measurement candidates
+        run: python technical-data/open_measurements.py
       - name: Build catalog
         run: python technical-data/collector.py
       - name: Verify SQLite integrity
@@ -72,4 +74,5 @@ jobs:
           path: |
             technical-data/catalog.sqlite
             technical-data/discovery.json
+            technical-data/open_measurements.json
           retention-days: 7
