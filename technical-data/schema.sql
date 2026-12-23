@@ -52,3 +52,15 @@ CREATE TABLE IF NOT EXISTS measurement_origins (
  location TEXT NOT NULL
 );
 PRAGMA user_version=2;
+
+CREATE TABLE IF NOT EXISTS reference_candidates (
+ source_url TEXT NOT NULL, revision TEXT NOT NULL, page TEXT NOT NULL,
+ lin_index TEXT NOT NULL, category TEXT NOT NULL, model TEXT NOT NULL,
+ configuration TEXT NOT NULL,
+ length_in INTEGER NOT NULL, width_in INTEGER NOT NULL, height_in INTEGER NOT NULL,
+ mass_lb INTEGER NOT NULL, length_mm INTEGER NOT NULL, width_mm INTEGER NOT NULL,
+ height_mm INTEGER NOT NULL, mass_kg INTEGER NOT NULL,
+ engineering_ready INTEGER NOT NULL DEFAULT 0 CHECK(engineering_ready=0),
+ PRIMARY KEY(source_url,revision,lin_index),
+ UNIQUE(source_url,revision,model,configuration,length_in,width_in,height_in,mass_lb)
+);

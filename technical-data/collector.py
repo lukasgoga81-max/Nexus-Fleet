@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 from contextlib import closing
 from units import normalize
+from references import load_references
 
 ROOT = Path(__file__).resolve().parent
 
@@ -65,6 +66,8 @@ def main(root=ROOT):
     with closing(sqlite3.connect(root / "catalog.sqlite")) as db:
         db.executescript((root / "schema.sql").read_text(encoding="utf-8"))
         with db:
+            if (root / "tb2023.csv").is_file():
+                stats["references"] = load_references(db, root / "tb2023.csv")
             db.execute("UPDATE sources SET permission_status='pending' WHERE permission_status='approved'")
             for s in sources:
                 if s["permission_status"] == "approved":

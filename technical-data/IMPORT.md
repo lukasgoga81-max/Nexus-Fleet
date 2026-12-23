@@ -34,3 +34,17 @@ Merania sú čakajúce na kontrolu. Rozdielne hodnoty zostávajú v reporte ako 
 Nová revízia neruší starú. Pri opakovaní zachovaj catalog.sqlite a adresár documents
 pre históriu a podmienené HTTP požiadavky. GitHub Actions zostavuje nový katalóg
 z dostupných vstupov pri každom behu. Výstup je v artefakte technical-catalog.
+
+## Referenčné údaje mimo civilného katalógu
+
+tb2023.csv je jednorazový výber číselných údajov z TB 55-46-1, 1. februára 2023,
+príloha D, strany D-24, D-66, D-69 a D-106. Zdroj a revíziu ukladá references.py.
+Titulná strana uvádza neobmedzenú distribúciu. Ide o vojenské konfigurácie.
+Označenie modelu nepreukazuje zhodu so sériovým civilným strojom.
+Prepis z textovej vrstvy PDF vyžaduje kontrolu podľa vytlačenej strany a LIN-indexu.
+Výber vynecháva opakované kombinácie modelu, rozmerov a hmotnosti.
+Nie je úplným zoznamom variantov. Pri prepočte na mm a kg sa zaokrúhľuje na celé čísla.
+Pôvodné palce a libry zostávajú v databáze. OPERATIONAL označuje prevádzkový stav.
+Záznamy sú len na porovnanie, nepoužívajú sa na plánovanie nakládky.
+
+    SELECT * FROM reference_candidates ORDER BY category,model,lin_index;
