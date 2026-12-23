@@ -36,6 +36,8 @@ svg{display:block;width:100%}.drawing{padding:10px 20px}.drawing svg{max-height:
 @media(max-width:850px){header div{gap:2px;padding-top:12px}nav{width:100%;order:3}nav button{padding:15px 3px}header small{font-size:10px}#focus:not(:empty){display:block;padding:15px}.lane{grid-template-columns:138px 1fr;min-width:990px}article,article:first-child{flex:1 0 48%;padding:8px 12px}h1{font-size:22px}.bar>*{min-width:0}#q{width:47%}#group{max-width:49%}.unit{font-size:11px}.unit small{font-size:11px}.drawing{padding:8px}.row{gap:6px}}
 @media print{.drawing{background:#142432}#out{display:block}}
 #loadpanel{margin:12px 0;color:#415367;font-size:12px}.loads{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:7px}.ax{border-radius:6px;border:1px solid #d4dfe5;padding:11px;background:#f4f8fa}.ax>strong{display:block;color:#112336;font:700 17px var(--mono);letter-spacing:-.7px;margin:6px 0}.ax>div{display:flex;justify-content:space-between;margin-top:3px}.ax small{display:block;margin-top:6px}.ax .rail{position:relative;margin:10px 0;background:#d9e3eb;height:6px;border-radius:4px}.rail div{background:#00877f;border-radius:4px}.rail i{position:absolute;background:#243648;height:12px;top:-3px;width:2px}.over .rail div{background:#cc431a}.over,.axwarn{background:#fff1e5;color:#983109}.over small{color:#982505}.axwarn{padding:9px;margin-bottom:8px}.drawing svg{max-height:300px}#drawing{touch-action:pan-y}.drag{cursor:ew-resize}#offset{padding:0;cursor:ew-resize}.drawing{padding-bottom:15px}#loadpanel p{line-height:1.55}.drawing .kicker{line-height:1.7}.ax{break-inside:avoid}
+.pickers{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}.shape{display:grid;align-content:space-between;font-size:11px;padding:8px;color:#425568;background:#f3f6f8}.shape[aria-pressed=true]{color:white;background:#183245;border-color:#00bda1;box-shadow:inset 0 -3px #23c1ad}.shape span{margin-top:5px}.thumb{width:93px;margin:0}.thumb svg{height:42px}
+@media print{.pickers{display:none}}@media(max-width:600px){.pickers{display:flex;overflow:auto;max-width:100%}.shape{flex:0 0 105px}.thumb{width:66px}}
 </style>
 <header><div><b>NEXUS <em>FLEET</em></b> <nav><button>Dispečing</button><button>Technika</button><button>Katalóg</button><button>Nadrozmer</button></nav><small>DEMO · LOKÁLNE</small></div></header>
 <main>
@@ -66,7 +68,7 @@ if(($('group').value&&unit.group!==$('group').value)||!Object.values(a).join(' '
 const r=el('div','','row');list.append(r);
 function cell(x,y){const d=el('div','');d.append(el('b',x),el('small',y));r.append(d)}
 function action(label,fn){let b=el('button',label);b.onclick=fn;b.disabled=locked;r.append(b)}
-if(tab===2){cell(a.brand+' '+a.model,a.group);r.append(el('span','Bez overených rozmerov','badge warn'));continue}
+if(tab===2){let icon=el('figure','');icon.className='thumb';icon.innerHTML=sketch({...sample,shape:categoryShape(a)},'model'+catalog.indexOf(a),true);r.append(icon);cell(a.brand+' '+a.model,a.group);r.append(el('span','Bez overených rozmerov','badge warn'));continue}
 if(tab===1)cell(a.code,a.type+' · '+a.group);else{cell(a.start+' – '+a.end,a.code+' · '+unit.type);cell(a.task,a.driver)}
 r.append(el('span',a.state,'badge '+(['Servis','Odstavené','Plán'].includes(a.state)?'warn':'')));
 if(tab===3){cell(a.load?.model||'Bez plánu',a.load?.trailer||'Vyber súpravu a náklad');action(a.load?'Otvoriť plán':'+ Plán',()=>plan(a));continue}
@@ -152,7 +154,7 @@ function plan(job){
  $('heading').textContent='Nadrozmer · '+job.code;$('err').textContent='';
  const f=$('fields'),a=job.load||{};f.replaceChildren(el('p',job.day+' · '+job.task+' · '+job.driver));
  let history=a.history||'';
- const grid=el('div','','grid'),out=el('aside','');out.id='out';const design=el('div','','drawing');design.innerHTML='<div class="kicker">SCHÉMA · Posúvaj náklad priamo v nákrese. Výška a nápravy nie sú v mierke.</div><div id="drawing"></div><output id="where"></output><input type="range" min="0" step="1" id="offset" aria-label="Posun nákladu">';const panel=el('div','');panel.id='loadpanel';f.append(design,panel,out,grid);
+ const grid=el('div','','grid'),out=el('aside','');out.id='out';const design=el('div','','drawing');design.innerHTML='<div class="kicker">ILUSTRAČNÁ SCHÉMA · Výber kresby nemení parametre. Posúvaj náklad priamo v nákrese. Výška a nápravy nie sú v mierke.</div><div id="drawing"></div><output id="where"></output><input type="range" min="0" step="1" id="offset" aria-label="Posun nákladu">';const panel=el('div','');panel.id='loadpanel';f.append(design,panel,out,grid);
 let dragging=null;
 const view=$('drawing');
 view.onpointerdown=e=>{
@@ -165,7 +167,7 @@ view.onpointermove=e=>{if(!dragging)return;
  $('offset').value=Math.round(dragging.offset+(e.clientX-dragging.start)*dragging.factor);$('offset').dispatchEvent(new Event('input'))};
 view.onlostpointercapture=()=>dragging=null;
 
-for(const [k,values] of [['tractor',['2','3']],['shape',['Obrys','Bager']],['count',['2','3','4','5','6']]]){
+for(const [k,values] of [['tractor',['2','3']],['shape',shapes],['count',['2','3','4','5','6']]]){
 const lab=el('label',k==='tractor'?'Nápravy ťahača':k==='count'?'Nápravy návesu':'Zobrazenie nákladu'),sel=el('select','');sel.name=k;for(let v of values)sel.add(new Option(v,v));sel.value=a[k]||(k==='shape'?'Obrys':'3');lab.append(sel);grid.append(lab)}
 $('offset').oninput=e=>{const fields=$('form').elements;fields.pos.value=e.target.value;fields.pos.dispatchEvent(new Event('input',{bubbles:true}))};
 
@@ -176,6 +178,11 @@ $('offset').oninput=e=>{const fields=$('form').elements;fields.pos.value=e.targe
  const pick=el('select','');pick.add(new Option('Vybrať model z katalógu…',''));
  for(const c of catalog)pick.add(new Option(c.brand+' '+c.model,c.brand+' '+c.model));
  grid.append(pick);
+ const picker=el('div','','pickers');grid.append(picker);
+ const shapeSelect=grid.querySelector('[name=shape]');
+ shapes.forEach((shape,i)=>{
+ let button=el('button','','shape');button.type='button';button.innerHTML=sketch({...sample,shape},'pick'+i,true);button.append(el('span',shape));button.onclick=()=>{shapeSelect.value=shape;shapeSelect.dispatchEvent(new Event('input',{bubbles:true}))};picker.append(button)
+ });
  for(const [key,label,min] of specs){
  if(['model','len','pin','wb','route'].includes(key))grid.append(el('h3',({model:'01   /   Zostava a hmotnosť',len:'02   /   Geometria',pin:'03   /   Podpery a ťažisko',wb:'04   /   Nápravy · zadaj kg odpredu oddelené medzerami. Účinný rázvor meraj po stred zadnej skupiny.',route:'05   /   Príprava prepravy'})[key]));
  const box=el('label',label),input=el('input','');input.name=key;input.value=a[key]||'';input.maxLength=350;
@@ -185,7 +192,7 @@ $('offset').oninput=e=>{const fields=$('form').elements;fields.pos.value=e.targe
  }
  pick.onchange=()=>{if(pick.value){if($('form').elements.model.value&&!confirm('Zmena modelu vymaže údaje nákladu a kontroly. Pokračovať?'))return;
  archive();for(let k of ['source','mass','len','width','height','cg','weights','tie','rigL'])$('form').elements[k].value='';
- $('form').elements.model.value=pick.value;resetChecks();last=read();calc(last)}};
+ $('form').elements.model.value=pick.value;$('form').elements.shape.value=categoryShape(catalog[pick.selectedIndex-1]);resetChecks();last=read();calc(last)}};
  checks.forEach((v,i)=>{const label=el('label',v),c=el('input','');c.type='checkbox';c.name='ok'+i;c.checked=!!a[c.name];label.prepend(c);grid.append(label)});
  const read=()=>Object.fromEntries(new FormData($('form')));
  let last=read();
@@ -245,7 +252,41 @@ if(!raw){
  db.jobs[0].load={...sample};db.fleet.find(x=>x.code==='NF-703').state='Servis';
 }
 let selected=db.jobs.find(j=>j.load),wide=false,free=false;
-function sketch(a,id='hero'){
+const shapes=['Obrys','Bager','Kolesový bager','Kĺbový nakladač','Traktor','Buldozér','Valec','Pásový nosič','Kĺbový sklápač','Šmykový nakladač'];
+function categoryShape(c){
+ if(c.brand==='Liebherr'&&c.model.startsWith('A '))return shapes[2];
+ if(c.group==='Kolesový nakladač')return shapes[3];
+ if(c.group==='Pásový nosič')return shapes[7];
+ if(/bager/i.test(c.group)||['Komatsu','Caterpillar','JCB','KTEG','Liebherr'].includes(c.brand))return shapes[1];
+ return shapes[0]
+}
+function machine(shape,excav,id){
+ const y='url(#'+id+'gold)',dark='#172735',steel='#647b88',silver='#c5d5da';
+ const path=(d,f=y,s='#1c2933',w=2)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round"/>`;
+ const line=(d,s=steel,w=4)=>path(d,'none',s,w);
+ const circle=(x,h,r,f,s='none',w=1)=>`<circle cx="${x}" cy="${h}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const tire=(x,r,color=y)=>`<g transform="translate(${x} ${179-r})">`+circle(0,0,r-2,'#10181f')+repeat(28,i=>`<path transform="rotate(${i*360/28})" d="M-3 -${r-1}l6 3" stroke="#374653" stroke-width="4"/>`)+circle(0,0,r*.68,dark,steel,2)+circle(0,0,r*.55,color)+circle(0,0,r*.31,color,dark,2)+repeat(8,i=>circle(Math.cos(i*Math.PI/4)*r*.39,Math.sin(i*Math.PI/4)*r*.39,1.8,dark))+'</g>';
+ const cab=(x,h=0)=>`<g transform="translate(${x} ${h})">`+path('M0 94L8 9H80L98 94Z',dark)+path('M7 79L14 17H74L89 79Z','#456676')+path('M15 19H68L9 67Z','#7393a4','none')+line('M47 16V81M7 65H86',dark,4)+path('M2 5H84L90 13H0Z')+path('M21 0H35V6H21Z','#ff7840')+line('M76 22H101V36',dark,3)+line('M101 26V43',dark,6)+'</g>';
+ const engine=(x,h)=>`<g transform="translate(${x} ${h})">`+path('M0 12L19 0H110V52H0Z')+path('M7 17H70V40H7Z',dark)+repeat(8,i=>line('M'+(12+7*i)+' 20v17',steel,2))+line('M90 0V-35L85-40',dark,7)+'</g>';
+ const tracks=(x,w)=>`<g transform="translate(${x} 126) scale(${w/300} 1)"><rect x="3" y="3" width="294" height="46" rx="23" fill="#192532" stroke="#788c97" stroke-width="6" stroke-dasharray="9 3"/>`+repeat(9,i=>circle(27+31*i,26,14,steel)+circle(27+31*i,26,8,dark))+line('M25 10H274',silver,2)+'</g>';
+ const bin=path('M0 0H256L221 77H46L5 19Z')+path('M22 10H239L215 65H60Z','#cb7520')+repeat(5,i=>line('M'+(54+36*i)+' 8l17 58','#ffbf44',8))+line('M3 3H258',silver,4);
+ const bucket=path('M356 117L376 99L409 167L448 174L445 179H368L340 153Z',steel)+line('M361 125L380 168H408',silver,4);
+ switch(shape){
+ case 'Bager':return excav;
+ case 'Kolesový bager':return path('M17 130H271V151H17Z',steel)+tire(65,32)+tire(216,32)+`<g transform="translate(0 10) scale(1 .93)">${excav.slice(excav.indexOf('<path d="M69 145'))}</g>`;
+ case 'Kĺbový nakladač':return engine(1,63)+cab(110)+path('M10 105H208L230 92H284L312 132H14Z')+line('M215 79L286 69L365 153',dark,21)+line('M215 79L286 69L365 153','#ffb037',15)+line('M230 116L284 73M284 63L365 119',silver,6)+line('M230 116L258 94M284 63L320 88',steel,11)+bucket+tire(79,50)+tire(281,50);
+ case 'Traktor':return path('M2 98H233L265 57L420 67L441 89L431 143H7Z','#31886d')+cab(126,-1)+path('M16 79Q84 8 166 75L157 89Q83 34 21 93Z','#41a478')+line('M247 70V20L240 14',dark,10)+path('M382 77L430 82L432 111H381Z',dark)+line('M390 88H424',silver,7)+line('M195 111H245M195 126H245M195 141H245',steel,7)+tire(96,65)+tire(354,46);
+ case 'Buldozér':return cab(98)+engine(196,65)+path('M27 86H200L319 111V143H20Z')+tracks(4,320)+line('M232 152L398 147',steel,16)+line('M293 94L392 121',silver,9)+line('M300 96L356 111',dark,15)+path('M372 66L407 53Q391 149 448 178H382Z');
+ case 'Valec':return engine(1,58)+cab(129)+path('M6 97H254L302 126V147H12Z')+tire(78,52)+circle(363,123,54,'#8297a2',silver,4)+circle(363,123,37,dark,steel,7)+path('M258 98L291 60H416L447 126H423L404 85H322L297 148H249Z')+line('M280 122H366','#efa829',17)+circle(363,123,12,steel);
+ case 'Pásový nosič':return cab(26)+path('M4 86H379V139H4Z')+'<g transform="translate(448 32) scale(-1.17 1)">'+bin+'</g>'+tracks(16,392);
+ case 'Kĺbový sklápač':return path('M4 59H157L201 125H414V141H10Z')+cab(55)+line('M7 78H52M7 88H52',dark,6)+'<g transform="translate(448 15) scale(-1.04 1.15)">'+bin+'</g>'+tire(79,46)+tire(277,46)+tire(379,46);
+ case 'Šmykový nakladač':return path('M4 48H154L291 117V146H16Z','#eee5d9')+cab(137)+repeat(8,i=>line('M'+(154+i*8)+' 19v57',dark,2))+line('M38 115L51 32L281 89L353 149',dark,24)+line('M38 115L51 32L281 89L353 149','#ef7439',17)+bucket+tire(88,39)+tire(240,39);
+ default:return path('M1 1H449V179H1Z')+line('M1 1L449 179M449 1L1 179','#ffe39c')
+ }
+}
+
+function sketch(a,id='hero',solo=false){
  const z=reactions(a),d=+a.deck,l=+a.len,p=+a.pos;
  if(!(d>0&&l>0&&p>=0&&a.pos!==''))return '';
  const t=+a.tractor===2?2:3,n=[2,3,4,5,6].includes(+a.count)?+a.count:3;
@@ -273,7 +314,8 @@ function sketch(a,id='hero'){
  <path d="M195 93Q248 -10 278 9L400 63" fill="none" stroke="#667b8b" stroke-width="3"/>
  <path d="M343 133L391 167L449 174L431 179H354L324 153Z" fill="#596674" stroke="#b7c3ca" stroke-width="2"/>
  <g fill="#34495a" stroke="#d28120" stroke-width="3"><circle cx="260" cy="14" r="6"/><circle cx="395" cy="73" r="6"/><circle cx="193" cy="105" r="6"/><circle cx="346" cy="152" r="6"/></g>`;
- return `<svg viewBox="0 0 920 280" data-scale="${scale}" role="img" aria-label="Profil súpravy s označením náprav" font-family="monospace" font-size="14">
+ if(solo)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 458 188" role="img" aria-label="${a.shape}"><defs><linearGradient id="${id}gold" x2="0" y2="1"><stop stop-color="#ffe087"/><stop offset="1" stop-color="#e99414"/></linearGradient></defs>${machine(a.shape,excav,id)}</svg>`;
+ return `<svg viewBox="0 0 920 280"  data-scale="${scale}" role="img" aria-label="Profil súpravy s označením náprav" font-family="monospace" font-size="14">
  <defs><linearGradient id="${id}gold" x2="0" y2="1"><stop stop-color="#ffe087"/><stop offset="1" stop-color="#e99414"/></linearGradient><linearGradient id="${id}rim" x2=".8" y2="1"><stop stop-color="white"/><stop offset=".55" stop-color="#9caebb"/><stop offset="1" stop-color="#4f6473"/></linearGradient></defs>
  <path d="M9 231H900" stroke="#638499"/><path d="M18 224H890" stroke="#060e16" stroke-width="6" opacity=".6"/>
  <path d="M26 179V128L42 82Q47 75 58 75H128L135 86V182Z" fill="#e1eaf0"/>
@@ -283,7 +325,7 @@ function sketch(a,id='hero'){
  <path d="M${Math.min(pin,250)} 174H279L300 185H${X(d)}" stroke="#a3b6c1" stroke-width="13" fill="none"/><path d="M300 181H${X(d)}" stroke="#ff7335" stroke-width="5" stroke-dasharray="15 7"/>
  <path d="M${X(d)} 178l24 7v7h-24" fill="#cd532f"/>
  ${hub(front,0)}${t===2?hub(rear,1):hub(rear-23,1)+hub(rear+23,2)}${wheels}
- <svg class="drag" x="${X(p)}" y="42" width="${l*scale}" height="136" viewBox="0 0 450 180" preserveAspectRatio="none">${a.shape==='Bager'?excav:'<rect width="450" height="180" fill="#e99734"/><path stroke="#ffd387" d="M0 0L450 180M450 0L0 180"/>'}<rect width="450" height="180" fill="transparent"/></svg>
+ <svg class="drag" x="${X(p)}" y="42" width="${l*scale}" height="136" viewBox="0 0 450 180" preserveAspectRatio="none">${machine(a.shape,excav,id)}<rect width="450" height="180" fill="transparent"/></svg>
  <g fill="#bad0df"><text x="20" y="32">01 / PROFIL</text><path d="M300 260v12m0 -6H${X(d)}m0 -6v12" stroke="#7793a9"/><rect x="${X(d/2)-52}" y="257" width="104" height="22" fill="#142432"/><text x="${X(d/2)}" y="272" text-anchor="middle">${fmt(d)} mm</text>
  ${hasCG?`<path d="M${cg} 29V183" stroke="#60efd5" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${cg}" cy="103" r="7" stroke="#152430" fill="#60efd5"/><text x="${cg}" y="21" fill="#60efd5" text-anchor="middle">ŤAŽISKO</text>`:''}</g></svg>`
 }
@@ -338,6 +380,7 @@ function loads(a){
  root.append(el('p','kg · Odhad predpokladá rovnomerné delenie prírastku v každej skupine. Platí pre jednu riadenú nápravu a jednu zadnú skupinu ťahača. Limity zadáva používateľ. Skupinové ani cestné limity sa nekontrolujú.'))
 }
 function instrument(a){
+ document.querySelectorAll('.shape').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(shapes[i]===a.shape)));
  $('drawing').innerHTML=sketch(a,'plan');
  $('offset').max=Math.max(+a.deck||0,+a.pos||0,1);$('offset').value=+a.pos||0;
  $('where').textContent=a.pos!==''&&a.pos!=null?fmt(+a.pos)+' mm od čela':'Poloha nezadaná';

@@ -21,6 +21,12 @@ with sync_playwright() as p:
         page.fill('[name=limits]','')
         page.fill('[name=weights]','6500 9000 9000 6000 6000 6000')
         assert '6500' in ''.join(page.inner_text('.ax:first-child').split())
+        assert page.locator('.shape').count()==10
+        for i in range(10):
+            page.locator('.shape').nth(i).click()
+            assert page.locator('.shape[aria-pressed=true]').count()==1
+            assert page.locator('#drawing .drag').count()==1
+        page.locator('.shape').nth(1).click()
         before=page.inner_text('#out')
         page.locator('#offset').fill('850')
         assert page.input_value('[name=pos]')=='850'
