@@ -14,6 +14,9 @@ def main():
     now = datetime.now(timezone.utc).isoformat()
     count = 0
     with db:
+        for source in json.loads((ROOT / "sources.json").read_text(encoding="utf-8")):
+            db.execute("INSERT INTO sources(url,manufacturer,permission_status,permission_evidence) VALUES(?,?,?,?) ON CONFLICT(url) DO UPDATE SET manufacturer=excluded.manufacturer,permission_status=excluded.permission_status,permission_evidence=excluded.permission_evidence", (source["url"],source["manufacturer"],source["permission_status"],source.get("permission_evidence")))
+    with db:
         for path in sorted((ROOT / "incoming").glob("*.json")):
             for r in json.loads(path.read_text(encoding="utf-8")):
                 source = db.execute("SELECT id FROM sources WHERE url=? AND permission_status='approved'", (r["source_url"],)).fetchone()
