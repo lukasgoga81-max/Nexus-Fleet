@@ -1,5 +1,7 @@
 """Extract review candidates from authorized local documents; never auto-verify."""
+import hashlib
 import json
+from units import normalize
 import re
 import subprocess
 from pathlib import Path
@@ -13,14 +15,25 @@ PATTERNS = {
     "transport_width": r"transport width",
     "transport_height": r"transport height",
 }
-NUMBER = r"([0-9]+(?:[ ,][0-9]{3})*(?:\.[0-9]+)?)"
+PROFILES = {
+    "Caterpillar": {"shipping weight": "transport_mass", "shipping height": "transport_height"},
+    "Volvo CE": {"overall transport length": "transport_length", "machine transport width": "transport_width"},
+    "Liebherr": {"transportgewicht": "transport_mass", "transportbreite": "transport_width",
+                 "transporthöhe": "transport_height", "transportlänge": "transport_length",
+                 "einsatzgewicht": "operating_mass"},
+}
+PATTERNS["rated_lashing_force"] = "rated lashing force"
+
+
 class HTMLText(HTMLParser):
     def __init__(self):
         super().__init__()
         self.parts = []
     def handle_data(self, data):
-        self.parts.append(data)
+        self.parts.append(data.strip())
     def handle_starttag(self, tag, attrs):
+        if tag in {"td", "th"}:
+            self.parts.append("|")
         if tag in {"tr","p","div","br","li"}:
             self.parts.append("\n")
 def pages(path):
@@ -33,31 +46,50 @@ def pages(path):
         return [" ".join(parser.parts)]
     raise ValueError("Unsupported document format")
 def extract(text, page, meta):
+    labels = [(v, k) for k, v in PATTERNS.items()]
+    labels.extend(PROFILES.get(meta.get("manufacturer"), {}).items())
+    columns = meta.get("columns")
     for line in text.splitlines():
-        for parameter, label in PATTERNS.items():
-            match = re.fullmatch(r"\s*"+label+r"\s*[:=]?\s*"+NUMBER+r"\s*(kg|t|mm|m)\s*",line,re.I)
-            if not match:
+        cells = [" ".join(c.split()) for c in line.strip().lstrip("|").split("|")]
+        if columns:
+            if len(cells) != len(columns) + 1:
                 continue
-            value = float(match[1].replace(" ","").replace(",",""))
-            unit = match[2].lower()
-            expected = "kg" if parameter.endswith("mass") else "mm"
-            if unit not in ({"kg","t"} if expected=="kg" else {"mm","m"}):
-                continue
-            yield {**meta,"parameter":parameter,"value":value*(1000 if unit in {"t","m"} else 1),"unit":expected,"document_location":f"page {page}: {line.strip()}","review_status":"pending"}
-def main():
-    manifest = ROOT / "documents.json"
-    sources = {r["url"]:r for r in json.loads((ROOT/"sources.json").read_text())}
+            candidates = [(cells[0] + " " + cell, col) for cell, col in zip(cells[1:], columns)]
+        else:
+            candidates = [(" ".join(cells), {})]
+        for candidate, column in candidates:
+            for label, parameter in labels:
+                match = re.fullmatch(label + r"\s*[:=]?\s*([0-9][0-9., ]*)\s*(kg|t|mm|cm|m|daN|kN|N)", candidate, re.I)
+                if not match:
+                    continue
+                try:
+                    value, unit = normalize(parameter, match[1], match[2], meta.get("decimal", "."))
+                except ValueError:
+                    continue
+                yield {**meta, **column, "decimal": ".", "parameter": parameter, "value": value,
+                       "unit": unit, "document_location": f"page {page}: {candidate}",
+                       "review_status": "pending"}
+
+
+def main(root=ROOT):
+    manifest = root / "documents.json"
+    sources = {r["url"]:r for r in json.loads((root/"sources.json").read_text())}
     records = []
     for meta in json.loads(manifest.read_text()) if manifest.exists() else []:
         source = sources.get(meta["source_url"],{})
         if source.get("permission_status") != "approved" or not source.get("permission_evidence"):
             continue
-        path = (ROOT / "documents" / meta["file"]).resolve()
-        if not path.is_relative_to((ROOT/"documents").resolve()):
+        path = (root / "documents" / meta["file"]).resolve()
+        if not path.is_relative_to((root/"documents").resolve()):
             raise ValueError("Invalid document path")
+        info = dict(meta)
+        info["digest"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        for col in info.get("columns", []):
+            if set(col) - {"model", "configuration", "variant"} or not col.get("configuration"):
+                raise ValueError("Invalid column mapping")
         for i,page in enumerate(pages(path),1):
-            records.extend(extract(page,i,{k:meta[k] for k in ("source_url","manufacturer","model","category","configuration")}))
-    target = ROOT/"incoming"
+            records.extend(extract(page,i,info))
+    target = root/"incoming"
     target.mkdir(exist_ok=True)
     (target/"extracted.json").write_text(json.dumps(records,indent=2,ensure_ascii=False),encoding="utf-8")
     print(f"Extracted {len(records)} pending measurements")

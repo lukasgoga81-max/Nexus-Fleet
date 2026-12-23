@@ -37,3 +37,18 @@ CREATE TABLE IF NOT EXISTS collection_runs (
  records_added INTEGER NOT NULL DEFAULT 0,
  detail TEXT
 );
+
+CREATE TABLE IF NOT EXISTS document_versions (
+ id INTEGER PRIMARY KEY,
+ source_id INTEGER NOT NULL REFERENCES sources(id),
+ document TEXT NOT NULL,
+ revision TEXT NOT NULL,
+ digest TEXT NOT NULL,
+ UNIQUE(source_id,document,revision,digest)
+);
+CREATE TABLE IF NOT EXISTS measurement_origins (
+ measurement_id INTEGER PRIMARY KEY REFERENCES measurements(id),
+ version_id INTEGER NOT NULL REFERENCES document_versions(id),
+ location TEXT NOT NULL
+);
+PRAGMA user_version=2;
