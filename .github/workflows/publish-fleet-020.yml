@@ -10,6 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d6249188db7a25ee4c44408c26dfe54adecc9cf8
+          persist-credentials: false
       - name: Verify binaries and publish the Windows and Android release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -17,9 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           commit=d6249188db7a25ee4c44408c26dfe54adecc9cf8
-          for file in NEXUS-FLEET-0.2.0-Windows-x64.exe NEXUS-FLEET-0.2.0-Android.apk SHA256SUMS.txt; do
-            gh api "repos/$GH_REPO/contents/downloads/0.2.0/$file?ref=$commit" -H "Accept: application/vnd.github.raw+json" > "$file"
-          done
+          cd downloads/0.2.0
           sha256sum -c SHA256SUMS.txt
           gh release create v0.2.0 --target "$commit" --latest \
             --title "NEXUS FLEET 0.2.0 – Windows a Android" \
