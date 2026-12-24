@@ -35,7 +35,13 @@ public final class MainActivity extends Activity {
     @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){
       if(!req.isForMainFrame()&&"https".equals(req.getUrl().getScheme())&&"naadnjlgfxstbkordwij.supabase.co".equals(req.getUrl().getHost()))return null;
       if(HOME.equals(req.getUrl().toString())&&req.isForMainFrame()){
-       try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(IOException ignored){}
+       try{
+         return new WebResourceResponse("text/html","UTF-8",200,"OK",
+              Collections.singletonMap("Cache-Control","no-store"),getAssets().open("index.html"));
+       }catch(IOException ex){
+         return new WebResourceResponse("text/plain","UTF-8",200,"OK",Collections.emptyMap(),
+            new ByteArrayInputStream("NEXUS FLEET – chýba súbor rozhrania. Znova nainštaluj APK bez odinštalovania.".getBytes(StandardCharsets.UTF_8)));
+       }
       }
       return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
     }
@@ -59,12 +65,9 @@ public final class MainActivity extends Activity {
     }
   });
   web.addJavascriptInterface(new Files(),"FleetNative");
-  try(InputStream input=getAssets().open("index.html"); ByteArrayOutputStream html=new ByteArrayOutputStream()){
-    byte[] buf=new byte[16384];
-    int n;
-    while((n=input.read(buf))!=-1)html.write(buf,0,n);
-    web.loadDataWithBaseURL(HOME,html.toString("UTF-8"),"text/html","UTF-8",HOME);
-  }catch(IOException ex){toast("Nepodarilo sa načítať lokálne súbory.");finish();}
+  // The main frame must use the exact URL served by shouldInterceptRequest.
+  // Never send the offline entry point through an intermediate data: URL.
+  web.loadUrl(HOME);
  }
  public final class Files {
   @JavascriptInterface public void exportData(String json){

@@ -1,0 +1,67 @@
+name: Test Android 0.3.1 startup
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-apk-031.yml']
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Boot Android 15 and verify in-place upgrade
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          sudo setfacl -m u:"$USER":rw /dev/kvm || sudo chown "$USER" /dev/kvm
+          img='system-images;android-35;google_apis;x86_64'
+          sdkmanager --install 'emulator' "$img" > /tmp/packages.log 2>&1 || { tail -c 700 /tmp/packages.log; exit 1; }
+          echo no | avdmanager create avd -n fleet -k "$img" -d pixel_5 --force
+          emulator -avd fleet -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none > /tmp/avd.log 2>&1 &
+          trap 'tail -20 /tmp/avd.log; adb emu kill || true' EXIT
+          timeout 180 adb wait-for-device
+          timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell dumpsys webviewupdate | head -8
+          adb install downloads/0.3.0/*Android.apk
+          adb shell am start -W -n sk.nexusfleet.mobile/.MainActivity
+          sleep 5
+          adb shell uiautomator dump /sdcard/before.xml || true
+          adb shell cat /sdcard/before.xml | grep -oE 'net::ERR_[A-Z_]+|data:text/html|Dispečing|NEXUS FLEET' | head || true
+          adb shell am force-stop sk.nexusfleet.mobile
+          adb install -r downloads/0.3.1/*Android.apk
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell am start -W -n sk.nexusfleet.mobile/.MainActivity
+          for n in {1..5}; do
+            sleep 3
+            adb shell uiautomator dump /sdcard/after.xml || continue
+            adb exec-out cat /sdcard/after.xml > after.xml
+            if grep -q 'nastavenia' after.xml && grep -q 'Dispečing' after.xml; then
+              echo 'Offline home rendered after update'
+              python - <<'PY'
+          import re, subprocess, xml.etree.ElementTree as ET
+          for node in ET.parse("after.xml").iter("node"):
+              if 'nastavenia' in (node.get("text","")+node.get("content-desc","")):
+                  a,b,c,d=map(int,re.findall(r'\d+',node.get("bounds")))
+                  subprocess.check_call(['adb','shell','input','tap',str((a+c)//2),str((b+d)//2)])
+                  break
+          PY
+              sleep 2
+              adb shell uiautomator dump /sdcard/login.xml
+              adb shell cat /sdcard/login.xml > login.xml
+              grep -q 'Heslo' login.xml && grep -q 'Prihlásiť' login.xml && echo 'Login form rendered' && exit 0
+              break
+            fi
+          done
+          adb logcat -d | grep -E 'AndroidRuntime|chromium.*CONSOLE|ERR_HTTP' | tail -15 || true
+          grep -oE '(text|content-desc)="[^"]{1,100}"' after.xml | head -25 || true
+          exit 1

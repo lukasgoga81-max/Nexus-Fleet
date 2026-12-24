@@ -19,4 +19,5 @@ s=s[:i]+';\n</script><script>/*'+r('node_modules/@supabase/supabase-js/LICENSE')
 P('nf/app.html').write_text(s)
 boot=r('nf/boot.js').replace('__PUB__',r('nf/update.pub'))
 out='<!doctype html><html lang="sk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXUS FLEET</title><body style="font:16px system-ui;background:#102639;color:white">NEXUS FLEET · Načítavam…<script id="payload" type="text/plain">'+base64.b64encode(s.encode()).decode()+'</script><script>'+boot+'</script></body></html>'
-for p in ['win/index.html','android/assets/index.html']:P(p).write_text(out)
+P('win/index.html').write_text(out)
+P('android/assets/index.html').write_text(out.replace('const shell="0.3.0"','const shell="0.3.1"'))

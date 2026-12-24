@@ -10,7 +10,7 @@ zipalign -f -p 4 packed.apk aligned.apk
 umask 077
 mkdir -p ../signing
 test -s ../signing/fleet.p12 && test -s ../signing/pass || { echo "Missing original APK signing key"; exit 1; }
-apk=../dist/NEXUS-FLEET-0.3.0-Android.apk
+apk=../dist/NEXUS-FLEET-0.3.1-Android.apk
 apksigner sign --ks ../signing/fleet.p12 --ks-pass file:../signing/pass --out "$apk" aligned.apk
 apksigner verify --verbose "$apk"
 aapt dump badging "$apk" |head -12
