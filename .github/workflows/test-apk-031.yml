@@ -25,7 +25,7 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd -n fleet -k "$img" -d pixel_5 -p "$ANDROID_AVD_HOME/fleet.avd" --force
           emulator -list-avds | grep -Fx fleet
-          emulator -avd fleet -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none > /tmp/avd.log 2>&1 &
+          emulator -avd fleet -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none -memory 3072 > /tmp/avd.log 2>&1 &
           trap 'tail -20 /tmp/avd.log; adb emu kill || true' EXIT
           timeout 300 adb wait-for-device
           timeout 420 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
@@ -55,13 +55,19 @@ jobs:
           for node in ET.parse("after.xml").iter("node"):
               if 'nastavenia' in (node.get("text","")+node.get("content-desc","")):
                   a,b,c,d=map(int,re.findall(r'\d+',node.get("bounds")))
-                  subprocess.check_call(['adb','shell','input','tap',str((a+c)//2),str((b+d)//2)])
+                  subprocess.run(['adb','shell','input','tap',str((a+c)//2),str((b+d)//2)], timeout=30)
                   break
           PY
-              sleep 2
-              adb shell uiautomator dump /sdcard/login.xml
-              adb shell cat /sdcard/login.xml > login.xml
-              grep -q 'Heslo' login.xml && grep -q 'Prihlásiť' login.xml && echo 'Login form rendered' && exit 0
+              for try in {1..5}; do
+                sleep 3
+                timeout 60 adb wait-for-device || continue
+                adb shell uiautomator dump /sdcard/login.xml || continue
+                adb exec-out cat /sdcard/login.xml > login.xml || continue
+                if grep -q 'Heslo' login.xml && grep -q 'Prihlásiť' login.xml; then
+                  echo 'Login form rendered'
+                  exit 0
+                fi
+              done
               break
             fi
           done
