@@ -1,0 +1,41 @@
+<section id="nfbar"><button id="accountOpen">Účet a nastavenia</button><b id="modeName">Lokálne údaje</b><span id="syncMark" role="status"></span><button hidden id="upgrade">Nová verzia</button></section>
+<dialog id="prefs"><div class="ph"><h2>Účet a nastavenia</h2><button id="closePrefs">Zavrieť</button></div>
+<div class="ptabs"><button data-page="identity">Prihlásenie</button><button data-page="office">Firma</button><button data-page="device">Zariadenie</button><button data-page="updates">Aktualizácie</button></div>
+<p role="status" id="feedback"></p>
+<section id="identity">
+<form id="loginForm">
+<label>E-mail<input id="mail" type="email" autocomplete="username" required maxlength="250"></label>
+<label>Heslo<input id="pw" type="password" autocomplete="current-password" maxlength="160" required></label>
+<div><button class="primary" type="submit">Prihlásiť sa</button> <button type="button" id="register">Vytvoriť účet</button></div>
+<p>Pri prvej registrácii použi aspoň 10 znakov. Potvrď e-mail a vráť sa sem na prihlásenie. Novú firmu schvaľuje správca.</p>
+<button type="button" id="again">Znova poslať potvrdenie</button></form>
+<div id="sessionBox" hidden><b id="who"></b><p id="identityNote"></p>
+<button id="reloadProfile">Obnoviť prístupy</button> <button id="logout">Odhlásiť sa</button>
+<details><summary>Zmena hesla</summary><label>Nové heslo<input type="password" id="newPass" autocomplete="new-password"></label><button id="savePass">Zmeniť heslo</button></details>
+</div></section>
+<section id="office" hidden>
+<div id="officeGuest">Najskôr sa prihlás.</div>
+<div id="org" hidden>
+<label>Pracovný priestor<select id="orgSelect"></select></label>
+<button id="switchOrg" class="primary">Otvoriť</button> <button id="syncNow">Synchronizovať</button>
+<p id="cloudInfo"></p>
+<div id="conflicts" hidden><button id="draftBackup">Uložiť moje zmeny do JSON</button> <button id="useServer">Načítať verziu zo servera</button></div>
+<button id="firstCopy" hidden>Skopírovať lokálne údaje do prázdnej firmy</button>
+<div id="adminBox" hidden>
+<details><summary>Názov firmy a členovia</summary><label>Názov firmy<input id="renameTo" maxlength="120"></label><button id="rename">Premenovať firmu</button>
+<div id="team"></div><label>E-mail overeného účtu<input type="email" id="member"></label>
+<label>Oprávnenie<select id="access"><option value="dispatcher">Dispečer · čítanie a zápis</option><option value="manager">Manažér · čítanie</option></select></label><button id="grant">Pridať alebo upraviť člena</button></details></div>
+<div id="requests"></div>
+<details id="requestBox"><summary>Požiadať o novú firmu</summary><label>Názov firmy<input id="companyInput" maxlength="120"></label><button id="sendRequest">Odoslať žiadosť</button><p id="pending"></p></details>
+</div></section>
+<section id="device" hidden>
+<label>Vzhľad<select id="theme"><option value="auto">Podľa zariadenia</option><option value="light">Svetlý</option><option value="dark">Tmavý</option></select></label>
+<label>Kontrola zmien vo firme<select id="interval"><option value="15">Každých 15 sekúnd</option><option value="30">Každých 30 sekúnd</option><option value="60">Každú minútu</option><option value="0">Ručne</option></select></label>
+<p>Uložené zmeny sa odosielajú ihneď. Pri konflikte sa zápis zastaví. Lokálne údaje sú oddelené od firemných.</p>
+<button id="exportNow">Zálohovať otvorené údaje</button></section>
+<section id="updates" hidden>
+<h3 id="version"></h3><label><input id="autoUpdate" type="checkbox"> Kontrola pri prihlásení a štarte</label>
+<p id="updateStatus">Online aktualizácie sú dostupné členom firmy.</p>
+<button id="checkUpdate">Skontrolovať teraz</button> <button id="installUpdate" class="primary" hidden>Inštalovať a reštartovať</button> <button id="delay" hidden>Odložiť o deň</button>
+<details><summary>Aktualizácia zo súboru</summary><p>Vyber podpísaný balík .nfu. Údaje zostanú zachované.</p><input type="file" id="offlineUpdate" accept="*/*"></details>
+<a href="https://github.com/lukasgoga81-max/Nexus-Fleet/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a></section></dialog>

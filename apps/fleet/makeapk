@@ -1,0 +1,16 @@
+set -eu
+root="$PWD"; export PATH="$root/deps/android-15:$PATH"; lib="$root/deps/android-35/android.jar"
+cd android
+aapt2 compile --dir res -o compiled.zip
+aapt2 link -I "$lib" --manifest AndroidManifest.xml -A assets -o packed.apk compiled.zip
+java -jar ../deps/ecj.jar -nowarn -1.8 -proc:none -bootclasspath "$lib:$root/deps/android-15/core-lambda-stubs.jar" -d out MainActivity.java
+d8 --min-api 26 --lib "$lib" --output dex out/sk/nexusfleet/mobile/*.class
+python -c "import zipfile;zipfile.ZipFile('packed.apk','a').write('dex/classes.dex','classes.dex')"
+zipalign -f -p 4 packed.apk aligned.apk
+umask 077
+mkdir -p ../signing
+test -s ../signing/fleet.p12 && test -s ../signing/pass || { echo "Missing original APK signing key"; exit 1; }
+apk=../dist/NEXUS-FLEET-0.3.0-Android.apk
+apksigner sign --ks ../signing/fleet.p12 --ks-pass file:../signing/pass --out "$apk" aligned.apk
+apksigner verify --verbose "$apk"
+aapt dump badging "$apk" |head -12

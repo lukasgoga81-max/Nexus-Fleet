@@ -1,0 +1,31 @@
+#nfbar,.ph,.ptabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#nfbar{max-width:1160px;margin:auto;padding:12px 24px 0;font-size:13px}
+#syncMark{color:#35616a;flex:1;min-width:120px}
+#syncMark.warn,#feedback{color:#a44919}
+#nfbar button,#prefs button{font-size:13px;padding:10px 12px}
+#prefs{width:min(580px,96vw);padding:20px;max-height:92dvh;overflow:auto;background:white;color:#163246;border:0;border-radius:14px;font-size:14px}
+#prefs[open]{display:block}
+#prefs :is(input,select):not([type=checkbox]){width:100%;margin-top:5px}
+#prefs label{display:block;margin:12px 0;color:inherit}
+#prefs p{line-height:1.55}
+#prefs summary{font-weight:bold;cursor:pointer}
+#prefs details,#team>div,#requests>div{border-top:1px solid #9aafbf66;padding:13px 0;margin-top:12px;overflow-wrap:anywhere}
+#prefs [hidden],#nfbar [hidden]{display:none!important}
+.ph{justify-content:space-between;margin-bottom:12px}
+.ph h2{margin:0;font-size:20px}
+.ptabs{gap:4px;padding-bottom:10px;border-bottom:1px solid #8da3b155}
+.ptabs button{flex:1}
+.ptabs .on,#accountOpen,#upgrade{background:#09695e;color:white}
+#prefs #feedback:empty{display:none}
+#prefs a{color:#14756e}
+#prefs button:disabled{opacity:.55}
+html.night{background:#0b1520}
+.night body,.night dialog,.night #prefs,.night main,.night .row,.night article,.night #list,.night #board,.night #garage,.night #balance,.night .reference,.night .pair,.night #snapshot,.night .ax,.night aside,.night .lane,.night .shape,.night #focus:not(:empty){background:#152532!important;color:#e3edf6!important;border-color:#374d60!important}
+.night :is(input,select,button,textarea){background:#253e4c;color:#f5fbff;border-color:#486170;color-scheme:dark}
+.night :is(small,label,h1,h2,h3,#syncMark,#prefs a,.row b,.ax strong){color:#abcbd7!important}
+.night .primary,.night .ptabs .on{background:#137b71;color:white}
+.night #feedback,.night .warn,.night #syncMark.warn{color:#ffc18d!important}
+.night #balance :is(.forecast,.balanceStats)>div,.night .rail{background:#254151!important}
+.night #balance :is(strong,small){color:#e1f3fc!important}
+@media(max-width:600px){#nfbar{padding:10px 12px 0}#prefs{padding:14px}#prefs .ptabs button{flex:1 1 43%}#prefs button{margin-bottom:4px}}
+@media print{#nfbar,#prefs{display:none!important}}

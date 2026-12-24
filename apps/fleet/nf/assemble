@@ -1,0 +1,4 @@
+set -eu
+python wrap.py
+python nf/build.py
+node nf/pack.js
