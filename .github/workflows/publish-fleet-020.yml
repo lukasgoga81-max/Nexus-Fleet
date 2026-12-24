@@ -1,0 +1,27 @@
+name: Publish NEXUS FLEET 0.2.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-fleet-020.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify binaries and publish the Windows and Android release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          commit=d6249188db7a25ee4c44408c26dfe54adecc9cf8
+          for file in NEXUS-FLEET-0.2.0-Windows-x64.exe NEXUS-FLEET-0.2.0-Android.apk SHA256SUMS.txt; do
+            gh api "repos/$GH_REPO/contents/downloads/0.2.0/$file?ref=$commit" -H "Accept: application/vnd.github.raw+json" > "$file"
+          done
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.2.0 --target "$commit" --latest \
+            --title "NEXUS FLEET 0.2.0 – Windows a Android" \
+            --notes "Dispečing, evidencia techniky, katalóg strojov a 3D plánovanie prepravy. Pre Windows x64 stiahni EXE (vyžaduje WebView2, bez podpisu vydavateľa). Pre Android 8 a novší stiahni podpísaný APK. Údaje zostávajú v zariadení. Pred zmenou verzie ulož zálohu JSON. Výpočty sú orientačné. Spustenie na cieľových zariadeniach zatiaľ nebolo overené." \
+            NEXUS-FLEET-0.2.0-Windows-x64.exe NEXUS-FLEET-0.2.0-Android.apk SHA256SUMS.txt
